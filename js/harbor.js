@@ -43,6 +43,8 @@ export function buildHarbor(world){const scene=new THREE.Group();world.add(scene
   // ---- alley with fence and hydrangea
   for(const x of[.68,2.32])b.add(box(.16,2.1,.16,.03),C.woodD,x,1.05,-5.5);b.add(box(1.9,.14,.2,.03),C.woodD,1.5,2.1,-5.5);
   const doors=[-1,1].map(k=>{const q=new Bag();for(let i=0;i<3;i++)q.add(box(.24,1.55,.06,.02,.008),shade(C.wood,rnd(.92,1.08)),-k*(.13+i*.25),.95,0);for(const y of[.5,1.4])q.add(box(.76,.09,.1,.02),C.woodD,-k*.39,y,-.03);if(k>0){q.add(box(.13,.16,.07,.02),C.yellow,-.7,.95,.06);q.add(new THREE.TorusGeometry(.05,.014,6,12,Math.PI),C.iron,-.7,1.03,.06)}const m=q.mesh();m.position.set(1.5+k*.76,.0,-5.5);scene.add(m);return m});
+  // fences either side of the houses
+  for(const[x0,x1,z]of[[-9.35,-6.85,-5.75],[9.42,10.38,-5.4]]){const n=Math.round((x1-x0)/.25),w=(x1-x0)/n;for(let i=0;i<n;i++)b.add(box(w-.02,1.75+(i%2)*.05,.06,.02,.008),shade(C.wood,rnd(.92,1.08)),x0+(i+.5)*w,.88,z);for(const y of[.4,1.4])b.add(box(x1-x0,.09,.1,.02),C.woodD,(x0+x1)/2,y,z-.06);solid((x0+x1)/2,z,x1-x0+.6,.4,9)}
   const gateS=solid(1.5,-5.5,1.6,.25,9);
   // ---- clapboard house (right back), like the old hillside houses of Minamiyamate
   wall(2.4,9.4,-5.3,7,C.mint,.24);b.add(box(7.05,.36,.5,.04),0x9b5a48,5.9,.13,-5.2);
@@ -55,14 +57,14 @@ export function buildHarbor(world){const scene=new THREE.Group();world.add(scene
   // ---- left: retaining wall, terrace and steps going up the hill
   const stones=(x,z0,z1,h)=>{let y=.0;while(y<h){const hh=Math.min(rnd(.34,.5),h-y+.05);let zz=z0;while(zz<z1){const w=Math.min(rnd(.45,.9),z1-zz+.02);b.add(box(.4,hh-.03,w-.03,.06,.025),shade(0x969080,rnd(.88,1.08)),x-.1,y+hh/2,zz+w/2);zz+=w}y+=hh}b.add(box(.3,h,z1-z0,.01),0x6c695c,x-.2,h/2,(z0+z1)/2)};
   const stonesF=(x0,x1,z,h)=>{let y=0;while(y<h){const hh=Math.min(rnd(.34,.5),h-y+.05);let x=x0;while(x<x1){const w=Math.min(rnd(.45,.9),x1-x+.02);b.add(box(w-.03,hh-.03,.4,.06,.025),shade(0x969287,rnd(.88,1.08)),x+w/2,y+hh/2,z-.12);x+=w}y+=hh}b.add(box(x1-x0,h,.3,.01),0x6f6d64,(x0+x1)/2,h/2,z-.22)};
-  stonesF(-15.4,-9.3,-.3,2.1);stonesF(-15.4,-9.3,QZ-.02,1.7);stones(-9.4,-8,-.3,2.1);stones(-9.4,2.9,QZ,1.7);solid(-10.9,-4.2,2.6,7.8,9);solid(-10.9,3.75,2.6,1.7,9);
+  stonesF(-15.4,-9.3,-.3,2.1);stonesF(-15.4,-9.3,QZ-.02,1.7);stones(-9.4,-8,-.3,2.1);stones(-9.4,2.9,QZ,1.7);solid(-12.9,-4.3,6.6,8,9);solid(-12.9,3.75,6.6,1.7,9);
   const GR=0x74997a;b.add(box(8,.16,7.8,.04),GR,-13.35,2.06,-4.25);b.add(box(8,.16,1.7,.04),GR,-13.35,1.66,3.72);
   const fringe=(x0,z0,x1,z1,y)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.round(L*9);for(let i=0;i<n;i++){const t=(i+rnd())/n,x=lerpN(x0,x1,t),zz=lerpN(z0,z1,t);tuft(f,x,y-.03,zz,rnd(.1,.2),4,shade(GR,rnd(.86,1.02)));}};
   fringe(-9.35,-8,-9.35,-.38,2.15);fringe(-15,-.38,-9.35,-.38,2.15);fringe(-9.35,2.95,-9.35,4.5,1.75);fringe(-15,4.55,-9.35,4.55,1.75);fringe(-15,2.92,-9.4,2.92,1.75);
   bush(f,-10.7,2.6,-1.35,.9,.75,.8,C.leaf,190,.22);bush(f,-12.1,2.55,-2.2,.8,.65,.8,[0x4d7550,0x6f9a62],170,.22);bush(f,-10.6,2.7,-4.4,1.0,.95,1.2,C.leaf,260,.22);bush(f,-11,2.05,3.8,.75,.5,.55,[0x4d7550,0x6f9a62],150,.2);bush(f,-12.6,2.1,3.7,.8,.6,.6,C.leaf,170,.2);
   for(let i=0;i<40;i++)tuft(f,rnd(-13,-9.7),2.13,rnd(-7,-.6),rnd(.15,.3),6,shade(GR,.88));
   for(let i=0;i<9;i++){b.add(box(.62,.28,3.2,.045,.01),shade(C.stone,1+((i%2)*.03)),-9.6-i*.52,.1+i*.24,1.3);solid(-9.62-i*.52-1,1.3,2.5,3.2,.24*(i+1),{step:1})}
-  solid(-13.6,1.3,1.6,3.4,9);
+  solid(-14.5,1.3,3.4,3.4,9);
   b.add(tube([[-9.3,1.05,2.75],[-13.6,3.0,2.75]],.035,2,8),0x5a6166);for(const i of[0,2.1,4.2])b.add(cyl(.03,.03,.95,8),0x5a6166,-9.35-i,.6+i*.46,2.75);
   for(let i=0;i<330;i++){const zz=rnd(-7.6,-.4),d=Math.max(0,.55+.5*Math.sin(zz*1.9)+.35*Math.sin(zz*4.1)),y=2.2-rnd()*rnd()*d*2.2;leaf(f,V(-9.28+rnd(.05),y,zz),V(1,.5,rnd(-.5,.5)),rnd(.15,.23),shade(C.ivy[rnd()<.4?1:0],rnd(.93,1.07)),Math.PI+rnd(-.9,.9))}
   // ---- hydrangeas (Nagasaki's city flower)

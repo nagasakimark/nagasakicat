@@ -71,4 +71,4 @@ export function buildChina(world){
   const barr=new Bag();for(const x of[-1.6,1.55]){barr.add(box(.95,.12,.05,.012),0xe8b93a,x,.62,0);barr.add(box(.95,.12,.05,.012),0xe8b93a,x,.3,0);for(let i=0;i<4;i++)barr.add(box(.13,.12,.055,.004),0x3a3d40,x-.36+i*.25,.62,0,0,0,.4);for(const s of[-1,1])barr.add(box(.05,.8,.3,.012),0x8d9093,x+s*.42,.4,0)}const bar=barr.mesh();const block=new THREE.Group();block.add(bar,bike);block.position.set(60,0,-40.2);G.add(block);const blockS=solid(60,-40.2,4.4,.5,9);
   const cm=fadeMat();cutG.add(cut.mesh(cm));cutG.traverse(m=>{if(m.isMesh&&(m.material===flat||m.material===flat2))m.material=cm});
   G.add(b.mesh(flat2),g.mesh(flat,false,true),f.mesh(flat2,true,false));
-  return{group:G,gates,CT,gong,ladder,block,bike,bar,blockS,cut:{group:cutG,mat:cm},cutS:{group:S,mat:sMat},cutN:{group:N,mat:nMat},rect:[40.6,77,-44.6,-8.6],base:(x,z)=>z<-39.7?(Math.abs(x-60)<2.4?0:-9):0}}
+  return{group:G,gates,CT,gong,ladder,block,bike,bar,blockS,cut:{group:cutG,mat:cm},cutS:{group:S,mat:sMat},cutN:{group:N,mat:nMat},rect:[40.6,75.8,-44.6,-8.6],base:(x,z)=>z<-39.7?(Math.abs(x-60)<2.4?0:-9):0}}
