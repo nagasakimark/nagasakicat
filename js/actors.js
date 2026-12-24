@@ -125,6 +125,7 @@ export function makePerson(o){
     paint:t=>pz({sp:.05,hp:.02,tw:.1,lh:[.02+Math.sin(t*2.2)*.12,1.52+Math.cos(t*1.7)*.1,.52],rh:[-.32,1.2,.28],lf:[.16,.1,.05],rf:[-.16,.1,-.05]}),
     cook:t=>pz({lean:.06,sp:.1,hp:.3,lh:[.14+Math.cos(t*3)*.08,1.22,.44+Math.sin(t*3)*.07],rh:[-.24,1.08,.38]}),
     beat:t=>{const s=Math.sin(t*7);return pz({sp:.05,hp:.2,lh:[.16,1.12+Math.max(0,s)*.26,.42],rh:[-.16,1.12+Math.max(0,-s)*.26,.42]})},
+    stroke:t=>{const s=Math.sin(t*4.5);return pz({py:.86,pz:-.08,lean:.48,sp:.34,hp:-.12,br:-.3,mo:.15,lh:[.1+s*.08,.86,.62+s*.06],rh:[-.24,.62,.3],lf:[.16,.1,.14],rf:[-.16,.1,-.12]})},
     peek:t=>pz({py:.93,lean:.3,sp:.25,hp:.12,lh:[.2,.82,.34],rh:[-.2,.82,.34],lf:[.15,.1,.05],rf:[-.15,.1,-.05]}),
     sitrest:t=>pz({py:.72,lean:-.06,sp:.04,hp:.05,lh:[.15,.86,.34],rh:[-.15,.86,.34],lf:[.15,.1,.46],rf:[-.15,.1,.44]}),
     wave:t=>pz({hp:-.06,mo:.2,lh:[.44+Math.sin(t*9)*.1,2.18,.14]})};
@@ -166,6 +167,10 @@ const apron=(c,w=1)=>({c,k:.07,s:[{a:[.08*w,1.44,.09*w],b:[-.08*w,1.44,.09*w],r:
 const cook=(c)=>({c,k:.04,h:.028,s:H({a:[0,2.30,-.01],b:[0,2.31,-.01],r:.165},{a:[.05,2.42,-.02],b:[-.05,2.42,-.02],r:.15})});
 const specs=(B,W,c=0x5a4038)=>{const m=new THREE.MeshLambertMaterial({color:c});for(const s of[1,-1]){const r=new THREE.Mesh(new THREE.TorusGeometry(.045,.0065,6,20),m);r.position.set(s*.07,2.115,.19).sub(W.head);B.head.add(r)}};
 export const people={
+  yui:()=>{const a=makePerson({w:.94,shirt:0x4a6da8,legs:0x3a4a6b,skin:0xe9c0a0,shoes:0xd9574a,brow:0x3a2b27,crop:.6,flare:.11,shirtG:'if(p.y>1.62&&abs(p.x)<.2)c=hx(0xf4f0e4);',parts:[hairLong(0x3a2b27),{c:0xf0c53f,k:.04,h:.028,s:H({a:[0,2.29,-.02],e:[.2,.1,.195]},{a:[0,2.24,.12],b:[0,2.235,.2],r:.055,r2:.03})},{c:0xe9c0a0,k:.04,h:.034,s:[1,-1].map(s=>({a:[s*.12,.5,0],b:[s*.12,.18,0],r:.066,r2:.054,bone:s>0?'llL':'llR'}))}],
+    extra:({B,W})=>{const g=new Bag();g.add(box(.36,.42,.2,.06,.02),0xc9382c,0,0,0);g.add(box(.37,.26,.05,.03),0xb02f25,0,.07,-.1);g.add(box(.07,.05,.02,.005),0xe0b23e,0,-.06,-.135);const m=g.mesh();m.position.set(0,1.5,-.27).sub(W.chest);B.chest.add(m)}});a.root.scale.setScalar(.76);return a},
+  kiku:()=>makePerson({w:1.0,shirt:0xa48fc0,legs:0x6f6a78,skin:0xe0b494,shoes:0x5a4a44,brow:0xc9c4bb,flare:.12,crop:.28,shirtG:'if(abs(p.x)<.03&&p.z>0.)c=hx(0xf2ede0);',parts:[{c:0xd9d5cb,k:.05,h:.027,s:H({a:[0,2.14,-.03],e:[.187,.195,.177]},{a:[0,2.24,-.17],b:[0,2.25,-.18],r:.08},{a:[.1,2.22,.1],b:[-.06,2.255,.115],r:.045})}],
+    extra:({B,W})=>{specs(B,W,0x8a6a4a);const g=new Bag();g.add(box(.3,.3,.14,.03,.01),0x5f8a63,0,-.27,.02);g.add(tube([[-.08,-.12,.02],[0,.02,.02],[.08,-.12,.02]],.012,8,5),0x47694b);for(let i=0;i<4;i++)g.add(cyl(.016,.02,.26,6),[0x8fb35a,0xa6c46e][i%2],-.07+i*.045,-.08,.02,.1*i,0,.12*(i-1.5));const m=g.mesh();m.position.set(-.285,1.02,.02).sub(W.ahR);B.ahR.add(m)}}),
   mori:()=>makePerson({w:1.04,shirt:0xf1eee4,legs:0x54688c,skin:0xe2b18e,shoes:0x6f8397,brow:0x8a857c,flare:.12,crop:.3,parts:[hairShort(0x9a958c),{c:0x3f7fc0,k:.05,h:.027,s:H({a:[0,2.20,-.05],e:[.196,.155,.18]},{a:[0,2.12,-.17],b:[0,2.0,-.2],r:.07,r2:.03})},apron(0x3f7fc0,1.05)]}),
   ken:()=>{const a=makePerson({w:.96,shirt:0xf0c23f,legs:0x4a6d8f,skin:0xe6b793,shoes:0xe8e4da,brow:0x3a2c26,crop:.62,flare:.1,shirtG:'if(abs(p.y-1.42)<.07)c=hx(0xf4efe2);',parts:[hairShort(0x3a2b27),{c:0xe6b793,k:.04,h:.034,s:[1,-1].map(s=>({a:[s*.12,.5,0],b:[s*.12,.18,0],r:.068,r2:.055,bone:s>0?'llL':'llR'}))}]});a.root.scale.setScalar(.78);return a},
   emma:()=>makePerson({w:.95,shirt:0x6fa58c,legs:0xd9cdb2,skin:0xf0c9ae,shoes:0x9b5a3c,brow:0xa8623a,flare:.1,crop:.28,parts:[hairLong(0xc4713c),{c:0xd9693f,k:.06,s:[{a:[.07,1.62,-.2],b:[-.07,1.62,-.2],r:.12,bone:'chest'},{a:[.08,1.38,-.21],b:[-.08,1.38,-.21],r:.14,bone:'chest'}]}],

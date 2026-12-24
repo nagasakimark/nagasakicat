@@ -7,6 +7,7 @@ import {areas} from './story.js';
 import {tram,lantern,lanternString} from './props.js';
 import {buildRide,RZ} from './ride.js';
 import {inR,ground,reach} from './world.js';
+import {initLife,life,prep} from './life.js';
 const $=s=>document.querySelector(s),K=E.K,done=E.done,B=[],scene=E.scene;
 const build=i=>{if(B[i])return B[i];const o=B[i]=areas[i].build();for(const n of o.npcs)n.area=i;if(done.has(areas[i].last.id)){areas[i].open?.();areas[i].skip?.();areas[i].lunchOff?.()}return o};
 
@@ -32,12 +33,12 @@ function* rideOn(){const from=tm.at,st=E.free?({2:3,3:4,4:2})[from]:from==2?3:2,
   K.ride={mode:'air'};K.busy=0;yield*hop(s.x+.1,.56,s.z+.75,.45);yield*hop(s.x+2.5,.86,s.z-.55,.5);K.ride={mode:'sit',on:true};K.yaw=.2;tm.open=false;
   E.camAt=()=>({x:s.x+1,y:.7,z:s.z,d:18,p:.4});yield*sec(1.1);S.sfx('tram');tm.here=false;yield*sec(2.7,u=>{TR.position.x=s.x+13*u*u;rail(u*9)});fade(true);yield*sec(.45);
   // the city slides past the windows
-  riding=true;if(!ride)ride=buildRide(scene);ride.group.visible=true;vis();TR.position.set(0,0,RZ);const r=tm.rider;if(r){r.on=true;r.a.root.visible=true;r.fix={p:[-2.5,.42,RZ-.5],yaw:.25};r.run((function*(){while(1){yield*wait(r,3,'sitrest')}})());r.show(true)}
-  K.x=2.5;K.z=RZ-.55;E.camAt=a=>({x:.5,y:1.25,z:RZ,d:a>1.5?16.5:21,p:.13,yaw:.2});E.snap();yield;for(let i=1;i<5;i++)if(i==to||(i==3||i==4)==(to>2)||home){build(i);yield}if(home){kittens();yield}
+  riding=E.riding=true;if(!ride)ride=buildRide(scene);ride.group.visible=true;vis();TR.position.set(0,0,RZ);const r=tm.rider;if(r){r.on=true;r.a.root.visible=true;r.fix={p:[-2.5,.42,RZ-.5],yaw:.25};r.run((function*(){while(1){yield*wait(r,3,'sitrest')}})());r.show(true)}
+  K.x=2.5;K.z=RZ-.55;E.camAt=a=>({x:.5,y:1.25,z:RZ,d:a>1.5?16.5:21,p:.13,yaw:.2});E.snap();yield;for(let i=1;i<5;i++)if(i==to||(i==3||i==4)==(to>2)||home){build(i);yield;prep(i);yield}if(home){kittens();yield}
   fade(false);let d=0;const N=NAMES[to],L=home?['The sun is setting. Let’s go home.','Next stop, Oura Tenshudo.','つぎは、大浦天主堂。']:['I can see many shops!',`Next stop, ${N[0]}.`,`つぎは、${N[1]}。`],D0=E.dusk;let k=0;
   yield*sec(9.5,(u,t)=>{const v=10*Math.min(1,.45+t*.4);d+=v*E.DT;rail(v);ride.step(d);if(home)E.dusk=lerp(D0,1,smooth(u));if(t>[.8,3.8,6.6][k]){cap(L[k],2.8);if(k==1)S.sfx('tram');k++}});
   fade(true);yield*sec(.45);
-  riding=false;ride.group.visible=false;if(r){r.gone=true;r.show(false);tm.rider=null;r.fix=null}const e=areas[to].stop;TR.position.set(e.x-22,0,e.z);K.x=e.x-19.5;K.z=e.z;tm.at=to;E.camAt=()=>({x:e.x+.4,y:.4,z:e.z+1.2,d:21,p:.55});vis();E.snap();yield;fade(false);
+  riding=E.riding=false;ride.group.visible=false;if(r){r.gone=true;r.show(false);tm.rider=null;r.fix=null}const e=areas[to].stop;TR.position.set(e.x-22,0,e.z);K.x=e.x-19.5;K.z=e.z;tm.at=to;E.camAt=()=>({x:e.x+.4,y:.4,z:e.z+1.2,d:21,p:.55});vis();E.snap();yield;fade(false);
   yield*sec(3.3,u=>{TR.position.x=e.x-22*(1-u)*(1-u);rail((1-u)*9)});tm.here=true;tm.open=true;S.sfx('tram');yield*sec(.9);K.ride={mode:'air'};yield*hop(e.x+.1,.56,e.z+.75,.45);yield*hop(e.px,.24,e.pz,.45);K.ride=null;K.y=.24;E.hush=false;$('#ui').classList.remove('film');E.camAt=null;
   if(!E.free){const n=home?5:3,A=areas[n];setArea(n,A.name,A.ja,A.tasks,A.last)}yield*sec(2.4);tm.open=false;yield*sec(.9);S.sfx('tram');tm.here=false;yield*sec(4,u=>{TR.position.x=e.x+26*u*u;rail(u*9)});TR.visible=false;tm.busy=false}
 
@@ -72,4 +73,4 @@ $('#start').onclick=play;$('#over').onclick=()=>{wipe();location.reload()};
 $('#mute').onclick=e=>{const m=e.currentTarget.getAttribute('aria-pressed')!='true';e.currentTarget.setAttribute('aria-pressed',m);e.currentTarget.textContent=m?'Sound off':'Sound on';S.setMute(m)};
 $('#fold').onclick=()=>{const f=$('#card').classList.toggle('fold');$('#fold').setAttribute('aria-expanded',!f)};if(innerWidth<720)$('#card').classList.add('fold');
 const test=location.hash.startsWith('#test');if(test&&location.hash.length>5){at=+location.hash[5];done.clear();for(let i=1;i<at;i++)for(const t of[...areas[i].tasks,areas[i].last])done.add(t.id)}
-setTimeout(()=>{place();$('#load').hidden=true;$('#start').hidden=false;if(done.size){$('#start').textContent='Continue';$('#over').hidden=false}if(test)Object.assign(window,{E,K,B,areas,items,step,play,TR,render:()=>E.R.render(scene,E.cam),V,ground});else requestAnimationFrame(frame);window.ready=1},30);
+setTimeout(()=>{place();initLife(B);step(.001);$('#load').hidden=true;$('#start').hidden=false;if(done.size){$('#start').textContent='Continue';$('#over').hidden=false}if(test)Object.assign(window,{E,K,B,areas,items,life,step,play,TR,render:()=>E.R.render(scene,E.cam),V,ground});else requestAnimationFrame(frame);window.ready=1},30);

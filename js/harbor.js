@@ -45,6 +45,7 @@ export function buildHarbor(world){const scene=new THREE.Group();world.add(scene
   const doors=[-1,1].map(k=>{const q=new Bag();for(let i=0;i<3;i++)q.add(box(.24,1.55,.06,.02,.008),shade(C.wood,rnd(.92,1.08)),-k*(.13+i*.25),.95,0);for(const y of[.5,1.4])q.add(box(.76,.09,.1,.02),C.woodD,-k*.39,y,-.03);if(k>0){q.add(box(.13,.16,.07,.02),C.yellow,-.7,.95,.06);q.add(new THREE.TorusGeometry(.05,.014,6,12,Math.PI),C.iron,-.7,1.03,.06)}const m=q.mesh();m.position.set(1.5+k*.76,.0,-5.5);scene.add(m);return m});
   // fences either side of the houses
   for(const[x0,x1,z]of[[-9.35,-6.85,-5.75],[9.42,10.38,-5.4]]){const n=Math.round((x1-x0)/.25),w=(x1-x0)/n;for(let i=0;i<n;i++)b.add(box(w-.02,1.75+(i%2)*.05,.06,.02,.008),shade(C.wood,rnd(.92,1.08)),x0+(i+.5)*w,.88,z);for(const y of[.4,1.4])b.add(box(x1-x0,.09,.1,.02),C.woodD,(x0+x1)/2,y,z-.06);solid((x0+x1)/2,z,x1-x0+.6,.4,9)}
+  solid(12.2,-6,3.4,.4,9);
   const gateS=solid(1.5,-5.5,1.6,.25,9);
   // ---- clapboard house (right back), like the old hillside houses of Minamiyamate
   wall(2.4,9.4,-5.3,7,C.mint,.24);b.add(box(7.05,.36,.5,.04),0x9b5a48,5.9,.13,-5.2);

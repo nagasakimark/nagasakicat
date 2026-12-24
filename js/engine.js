@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {V,rnd,clamp,lerp,damp,angDiff,soft,flat,flat2,poly,Bag,ball,cyl,box,tube} from './kit.js';
 import {makeCat} from './actors.js';
-import {solids,solid,zones,zoneAt,base,ground,blocked,mkGrid,reach,path,inR} from './world.js';
+import {solids,solid,zones,zoneAt,base,ground,blocked,mkGrid,reach,path,inR,dirty} from './world.js';
 import * as S from './sound.js';
 const $=s=>document.querySelector(s),D=document;
 export const E={T:0,DT:.016,items:{},npcs:[],spots:[],boxes:[],tables:[],cuts:[],tasks:[],last:null,done:new Set(),scripts:[],playing:false,dusk:0,camAt:null,onStep:[],onMeow:[],onPut:[],onDrop:[],hidden:false,lastShown:false};
@@ -75,7 +75,7 @@ function option(){if(K.busy>0||K.air||E.hidden||K.ride)return null;const y=K.y;
     else if(i.state=='head'&&i.canGet&&(i.near??i.canGet)()){const p=ipos(i);t(near(p.x,p.z,1.9)*.4+(i.canGet()?0:.5),{w:'Get',k:'hat',i})}}
   for(const s of spots)if(!s.need&&(!s.when||s.when())&&Math.abs((s.y||0)-y)<(s.dy||1.1))t(near(s.x,s.z,s.r||1.3)-(s.pri||0),{w:s.w,k:'spot',s});
   if(best)return best;return K.sit?{w:'Stand up',k:'up'}:{w:'Sit',k:'sit'}}
-E.option=option;E.specials=[];E.special=()=>{for(const f of E.specials){const o=f();if(o)return o}return null};E.path=path;
+E.option=option;E.specials=[];E.special=()=>{for(const f of E.specials){const o=f();if(o)return o}return null};E.path=path;E.dirty=dirty;
 let aft=null;export const act=(mode,t,fn,at)=>{K.mode=mode;K.busy=t;K.v=0;K.sit=false;aft={t:at??0,fn}};
 export const face=(x,z,y=0,r=.72)=>{K.want=Math.atan2(x-K.x,z-K.z);K.aim={x,z,r};K.th=clamp(y-K.y,0,1.1)};
 const guardOf=g=>{const n=typeof g=='function'?g():g;return n&&n.on&&!n.asleep&&!n.lock&&n.state=='post'?n:null};
@@ -121,7 +121,7 @@ function stepCat(dt){let ix=0,iz=0,sp=0;const free=E.playing&&!E.hidden&&!K.ride
   if(K.air){K.vy-=15.5*dt;K.y+=K.vy*dt;if(K.vy<0&&K.y<=g){if(q?.sea?.(K.x,K.z,g)){splash(q);return}K.y=g;K.air=false;K.landT=.13;S.sfx('step');puff('puff',V(K.x,K.y+.06,K.z),{s:.3,d:.35,a:.3})}if(K.y<-7)splash(q||zones[0])}
   else if(g<K.y-.34){K.air=true;K.vy=0}else K.y=damp(K.y,g,18,dt);
   K.landT-=dt;K.meow-=dt;if(K.sit)K.sitT+=dt;
-  const m=K.busy>0?K.mode:K.air?(K.pushT>0?'scared':'air'):K.landT>0&&K.v<1.2?'land':K.sit?'sit':'walk';if(m=='walk'&&K.v>.6){K.stepT-=dt*K.v;if(K.stepT<0){K.stepT=.42;S.sfx('step')}}
+  const m=K.busy>0?K.mode:K.air?(K.pushT>0?'scared':'air'):K.landT>0&&K.v<1.2?'land':K.sit?(K.sitT>16&&!E.pet?'sleep':'sit'):'walk';if(m=='walk'&&K.v>.6){K.stepT-=dt*K.v;if(K.stepT<0){K.stepT=.42;S.sfx('step')}}
   poseCat(dt,m)}
 function poseCat(dt,m){cat.look=null;let b=3.4;for(const n of npcs)if(n.on){const d=n.dist(K);if(d<b&&K.v<2){b=d;cat.look=n.a.B.head.getWorldPosition(V(0,0,0))}}
   const by=K.stand?.boat?E.bob||0:0;cat.root.visible=!E.hidden;cat.root.position.set(K.x,K.y+by,K.z);cat.root.rotation.y=K.yaw;cat.update(dt,{speed:K.air||K.ride?0:K.v,turn:K.turn,mode:m,vy:K.vy,meow:K.meow,hold:K.hold,th:K.th||0});
@@ -165,7 +165,8 @@ function stepNpc(n,dt){if(!n.on){return}n.cool-=dt;if(E.playing&&!n.lock&&!E.hus
   n.a.update(dt,n.fix?0:n.v);
   if(n.a.tool){const A=n.a.B.ahR.getWorldPosition(V(0,0,0)),sw=n.a.pose=='sweep'&&n.v<.1,B=sw?n.a.B.ahL.getWorldPosition(V(0,0,0)):A.clone().add(V(0,1,0)),d=B.sub(A).normalize();n.a.tool.quaternion.setFromUnitVectors(V(0,1,0),d);n.a.tool.position.copy(A).addScaledVector(d,sw?-.62:-.5)}
   if(n.sayT>0){n.sayT-=dt;if(n.sayT<=0)n.tag.classList.remove('on')}
-  if(n.sayT>-.3){const p=n.head().project(cam),far=p.z>1||Math.abs(p.x)>1.12||p.y>1.35||p.y<-1.25;n.tag.classList.toggle('on',n.sayT>0&&!far&&E.playing);const W=innerWidth,H=innerHeight,w=n.tag.offsetWidth/2+6;n.tag.style.transform=`translate(${clamp((p.x+1)/2*W,w,W-w).toFixed(1)}px,${clamp((1-p.y)/2*H,(p.x+1)/2*W+w>W-140?104:46,H-8).toFixed(1)}px) translate(-50%,-100%)`}}
+  if(n.sayT>-.3)tagAt(n.tag,n.head(),n.sayT>0)}
+export function tagAt(el,v,on){if(!on&&!el.classList.contains('on'))return;const p=v.clone().project(cam),far=p.z>1||Math.abs(p.x)>1.12||p.y>1.35||p.y<-1.25;el.classList.toggle('on',on&&!far&&E.playing);const W=innerWidth,H=innerHeight,w=el.offsetWidth/2+6,c=E.card,y=(1-p.y)/2*H,lo=c&&y<c.b+4?c.r+w:w;el.style.transform=`translate(${clamp((p.x+1)/2*W,Math.min(lo,W-w),W-w).toFixed(1)}px,${clamp((1-p.y)/2*H,(p.x+1)/2*W+w>W-140?104:46,H-8).toFixed(1)}px) translate(-50%,-100%)`}
 
 // ------------------------------------------------------------------ camera
 const cp=E.cp={x:-3,y:0,z:.4,d:27,p:.7,yaw:YAW};
@@ -179,13 +180,13 @@ E.snap=()=>stepCam(1,true);
 function stepCuts(dt){for(const c of E.cuts){const w=c.test(K)?0:1;c.o=damp(c.o??1,w,7,dt);if(Math.abs(c.o-w)<.02)c.o=w;c.mat.transparent=c.o<1;c.mat.opacity=c.o;c.mat.depthWrite=c.o>.5;c.group.visible=c.o>.02;if(c.labels!==false)c.group.traverse(m=>{if(m.isMesh&&m.material!==c.mat)m.visible=c.o>.5})}}
 
 // ------------------------------------------------------------------ one tick of the world
-let btn='';
-export function step(dt){E.DT=dt;E.T+=dt;for(let i=timers.length;i--;){const t=timers[i];if((t.t-=dt)<=0){timers.splice(i,1);t.fn()}}
+let btn='',cn=0;
+export function step(dt){if(--cn<0){cn=30;const c=$('#card'),r=c.getBoundingClientRect();E.card=innerWidth>720&&!c.parentNode.classList.contains('film')?{r:r.right,b:r.bottom}:null}E.DT=dt;E.T+=dt;for(let i=timers.length;i--;){const t=timers[i];if((t.t-=dt)<=0){timers.splice(i,1);t.fn()}}
   for(let i=E.scripts.length;i--;)if(E.scripts[i].next().done)E.scripts.splice(i,1);
   stepCat(dt);for(const n of npcs)stepNpc(n,dt);stepItems(dt);for(const f of E.onStep)f(dt,E.T);fxStep(dt);stepCuts(dt);light();stepCam(dt);
   if(capT>0&&(capT-=dt)<=0)$('#cap').classList.remove('on');const o=E.playing?option():null,w=o?.w||btn||'Sit';if(w!=btn){btn=w;$('#act b').textContent=w}
   if(E.playing)S.music(npcs.some(n=>n.on&&n.state=='chase')?2:K.hold||K.v>2.6?1:0)}
 let last=0,slow=0,fr=0,low=false,odd=false;
 export function frame(t){const raw=t-last,dt=Math.min(raw/1000||.016,.05);last=t;step(dt);if(low){R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=(odd=!odd)}R.render(scene,cam);
-  if(raw<200&&++fr>40){slow=damp(slow,raw,1,.05);if(slow>30&&!low&&px<=1)low=true;if(slow>30&&px>.7){px=Math.max(.7,px-.2);slow=0;fr=0;size();if(px<=1&&sun.shadow.mapSize.x>1024){sun.shadow.mapSize.set(1024,1024);sun.shadow.map?.dispose();sun.shadow.map=null}}}requestAnimationFrame(frame)}
+  if(raw<200&&++fr>40){slow=damp(slow,raw,1,.05);if(slow>30&&!low&&px<=1)low=E.low=true;if(slow>30&&px>.7){px=Math.max(.7,px-.2);slow=0;fr=0;size();if(px<=1&&sun.shadow.mapSize.x>1024){sun.shadow.mapSize.set(1024,1024);sun.shadow.map?.dispose();sun.shadow.map=null}}}requestAnimationFrame(frame)}
 E.stepCam=stepCam;E.fx=fx;export {items,npcs,spots,S,mkGrid,zones,solids,solid,zoneAt,ground,reach,path};
