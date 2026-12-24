@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Naughty Cat</title>
+<meta name="claude:search" content="A playable 3D game demo set in a small Nagasaki harbour. You are a calico cat with a list of naughty jobs in simple English, such as drinking the milk or taking a hat, while two villagers fish, read, sweep and chase you. Flat storybook colours, seen from above. A stealth comedy game for elementary English learners.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--paper:#fbf6e8;--ink:#2f3437;--sea:#2f5f8c;--red:#c9472f;--soft:#dcd3ba}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:#7396b8;color:var(--ink);font:17px/1.4 Andika,'Zen Maru Gothic',sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+[lang=ja]{font-family:'Zen Maru Gothic',sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0;touch-action:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--sea)}
+@media(prefers-reduced-motion:reduce){.ui *,.say{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="A harbour town seen from above. You are the cat."></canvas>
+<style>
+#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:0 4vw 6vh max(50vw,calc(100vw - 660px));color:#fff;pointer-events:none}
+#title h1{font:400 clamp(42px,5.4vw,84px)/1 'Mochiy Pop One',sans-serif;margin:0;text-shadow:0 3px 0 rgba(35,60,85,.45)}
+#title p{margin:0;font-size:clamp(18px,2vw,23px);font-weight:700;text-shadow:0 1px 3px rgba(30,45,60,.75)}
+#title button{pointer-events:auto;align-self:flex-start;background:var(--red);color:#fff;font-weight:700;font-size:22px;padding:11px 34px;border-radius:14px;margin-top:8px}
+@media(max-aspect-ratio:1.2){#title{justify-content:flex-end;padding:0 24px 9vh}}
+</style>
+<div id="title"><h1>Naughty Cat</h1><p lang="ja">いたずらな ネコに なって、<br>英語の リストを ぜんぶ やろう。</p><p id="load">Loading the town…</p><button id="start" type="button" hidden>Play</button></div>
+<style>
+#card{position:fixed;left:14px;top:14px;width:min(318px,calc(100vw - 28px));background:var(--paper);border-radius:10px 10px 14px 14px;box-shadow:0 3px 0 rgba(40,48,58,.22);overflow:hidden;transition:transform .25s}
+#card.ping{transform:scale(1.035)}
+#fold{width:100%;display:flex;justify-content:space-between;align-items:center;background:var(--sea);color:#fff;font-weight:700;padding:7px 14px;min-height:44px;font-size:18px;text-align:left}
+#tasks{list-style:none;margin:0;padding:3px 0 5px}.fold #tasks{display:none}
+#tasks li{display:flex;align-items:center;gap:8px;padding:5px 9px 5px 14px;position:relative}#tasks li+li{border-top:2px dotted var(--soft)}
+#tasks div{flex:1}#tasks p{margin:0;line-height:1.28;font-size:18px}#tasks .ja{font-size:15px;color:#48626f;font-weight:700;padding-top:2px}
+#tasks button{flex:none;width:44px;height:44px;border-radius:50%;background:#ebe3cc;font:700 17px 'Zen Maru Gothic',sans-serif;color:#48626f}#tasks button[aria-pressed=true]{background:var(--sea);color:#fff}
+#tasks li.done p[lang=en]{color:#8c8776}
+#tasks li.done button{visibility:hidden}
+#tasks li.done::after{content:'';position:absolute;right:8px;top:50%;width:46px;height:44px;margin-top:-22px;transform:rotate(14deg);background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 56'%3E%3Cg fill='%23c9472f' opacity='.88'%3E%3Cpath d='M30 26c9 0 17 9 16 17-1 7-8 8-16 7-8 1-15 0-16-7-1-8 7-17 16-17z'/%3E%3Cellipse cx='9' cy='25' rx='6' ry='8' transform='rotate(-24 9 25)'/%3E%3Cellipse cx='22' cy='11' rx='6' ry='8.500' transform='rotate(-7 22 11)'/%3E%3Cellipse cx='38' cy='11' rx='6' ry='8.500' transform='rotate(7 38 11)'/%3E%3Cellipse cx='51' cy='25' rx='6' ry='8' transform='rotate(24 51 25)'/%3E%3C/g%3E%3C/svg%3E")}
+#tasks li.now::after{animation:stamp .45s cubic-bezier(.2,1.7,.5,1)}@keyframes stamp{0%{transform:rotate(-20deg) scale(2.6);opacity:0}}
+#pad{position:fixed;right:18px;bottom:18px;display:grid;grid-template-columns:auto auto;gap:12px;align-items:end;justify-items:end;transition:opacity .3s}#pad.off{opacity:0;pointer-events:none}
+#pad button{width:88px;height:88px;border-radius:50%;background:var(--paper);font-weight:700;font-size:18px;line-height:1.1;box-shadow:0 4px 0 rgba(40,48,58,.25);touch-action:none}#pad button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(40,48,58,.25)}
+#pad #act{grid-column:2;grid-row:1/3;width:122px;height:122px;background:var(--red);color:#fff;font-size:23px}
+#pad small{display:block;font-size:13px;font-weight:400;opacity:.8}@media(hover:none){#pad small{display:none}}
+#mute{position:fixed;right:18px;top:14px;background:var(--paper);border-radius:22px;padding:0 16px;height:44px;font-size:16px}
+#cap{position:fixed;width:max-content;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:21px;font-weight:700;padding:7px 20px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100vw - 32px);text-align:center}#cap.on{opacity:1}
+.say{position:fixed;left:0;top:0;background:#fff;font-weight:700;font-size:19px;padding:5px 15px;border-radius:18px;white-space:nowrap;opacity:0;transition:opacity .15s;pointer-events:none}.say.on{opacity:1}
+.say::after{content:'';position:absolute;left:50%;bottom:-9px;margin-left:-8px;border:8px solid transparent;border-top:10px solid #fff;border-bottom:0}
+@media(max-width:720px){#cap{bottom:170px;font-size:18px}#pad button{width:74px;height:74px;font-size:16px}#pad #act{width:104px;height:104px;font-size:20px}.say{font-size:16px}#mute{top:70px;right:14px}}
+</style>
+<div id="says"></div>
+<div id="ui" class="ui" hidden>
+<div id="card"><button id="fold" type="button" aria-expanded="true"><span>Naughty list</span><span id="count"></span></button><ul id="tasks"></ul></div>
+<button id="mute" type="button" aria-pressed="false">Sound on</button>
+<div id="cap" role="status"></div>
+<div id="pad"><button id="meow" type="button">Meow<small>M key</small></button><button id="jump" type="button">Jump<small>Space</small></button><button id="act" type="button"><b>Sit</b><small>E key</small></button></div>
+</div>
+<style>
+#end{position:fixed;inset:0;display:grid;place-items:center;padding:16px;overflow:auto;background:rgba(38,66,94,.55)}
+#end div{background:var(--paper);border-radius:18px;padding:22px 30px 26px;width:min(640px,100%)}
+#end h2{font:400 38px/1.1 'Mochiy Pop One',sans-serif;margin:0 0 10px;color:var(--sea)}
+#learn{list-style:none;margin:0 0 18px;padding:0}#learn li{display:flex;flex-wrap:wrap;gap:0 16px;justify-content:space-between;padding:5px 0;border-top:2px dotted var(--soft);font-weight:700}#learn [lang=ja]{color:#48626f;font-size:15px}
+#again{background:var(--red);color:#fff;font-weight:700;font-size:19px;padding:10px 26px;border-radius:12px}
+</style>
+<div id="end" hidden><div><h2>What a naughty cat!</h2><ul id="learn"></ul><button id="again" type="button">Play again</button></div></div>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>
