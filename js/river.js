@@ -5,14 +5,18 @@ import {solid} from './world.js';
 import {hillside,P,tramStop,tracks,shop,placeLabels,lampPost,bench,willow,hydrangea,flowerBed,lanternString} from './props.js';
 export const WY=-2.75,LY=-2.3,RX0=61,RX1=70.4,BZ=-74;
 export function buildRiver(world){
-  const G=new THREE.Group();world.add(G);const b=new Bag(),g=new Bag(),f=new Bag(),br=new Bag(),cut=new Bag(),cutG=new THREE.Group();G.add(cutG);const softs=(x,z,w,d,y=0)=>G.add(soft(x,z,w,d,y+.016));
+  const G=new THREE.Group();world.add(G);const b=new Bag(),g=new Bag(),f=new Bag(),br=new Bag(),cut=new Bag(),cutG=new THREE.Group(),cut2=new Bag(),cutG2=new THREE.Group();G.add(cutG,cutG2);const softs=(x,z,w,d,y=0)=>G.add(soft(x,z,w,d,y+.016));
   // ---- arcade: arched ribs, banners, shop fronts on the left
   pave(g,57.4,62.6,-51.0,-44.4,0xc3b9a8,{lo:.6,hi:.62,wl:.9,wh:.95,e:.004,alt:[0xb58f7c,0xcfc7b8]});g.add(new THREE.PlaneGeometry(60,8).rotateX(-Math.PI/2),0x97948b,60,-.04,-48);
   const put=(bag,x,z,ry,w,h,o,tg)=>{const L=[];bag.at(x,0,z,ry,q=>shop(q,L,w,h,o));placeLabels(tg||G,L,x,0,z,ry)};
-  put(b,57.3,-48,Math.PI/2,7,5,{wall:0xe3dccb,trim:0x5f6f78,win:[[-2.1,1.35,2.1,1.7,2],[2.1,1.35,2.1,1.7,2]],door:0,doorC:0x9fb6ba,awn:[2.7,.6,0x3f7f8f,0xf0ead9],sign:['浜んまち',0,3.2,2.2,.5,'#2f6470','#f6f1df']});solid(55.8,-48,3.2,7.2,20);
+  put(cut2,57.3,-48,Math.PI/2,7,5,{wall:0xe3dccb,trim:0x5f6f78,win:[[-2.1,1.35,2.1,1.7,2],[2.1,1.35,2.1,1.7,2]],door:0,doorC:0x9fb6ba,awn:[2.7,.6,0x3f7f8f,0xf0ead9],sign:['浜んまち',0,3.2,2.2,.5,'#2f6470','#f6f1df']},cutG2);solid(55.8,-48,3.2,7.2,20);
   put(cut,62.7,-48,-Math.PI/2,7,3.4,{wall:0xd3c3a8,trim:0x5f6f78,win:[[0,1.35,3.6,1.7,4]]},cutG);solid(64.2,-48,3.2,7.2,20);solid(48.5,-47.4,12,5.4,20);solid(71.6,-47.4,12,5.4,20);
+  g.add(box(15,.02,5.6,.004),0x937660,70.4,-.03,-47.8);for(let i=0;i<14;i++)g.add(box(14.9,.012,.025,.002),0x7d6350,70.4,-.015,-50.4+i*.4);for(const[x,z,w,d]of[[70.4,-45,15,.25],[70.4,-50.6,15,.25],[62.95,-47.8,.25,5.6]])g.add(box(w,.42,d,.03),0xb8a58c,x,.15,z);
+  for(let k=0;k<4;k++)for(const z of[-46.6,-48.9]){const x=65.4+k*3;g.add(box(1.9,.7,.7,.03),0xd8d3c6,x,.35,z);for(let i=0;i<5;i++)g.add(box(.26,.2,.36,.02),[0xd45b45,0x3f73b5,0xe0b23e,0x6f9a62,0xd98aa0][(i+k)%5],x-.7+i*.35,.8,z)}
   for(let i=0;i<4;i++){const z=-45.0-i*2.0;cut.add(tube([[57.5,3.3,z],[58.4,4.3,z],[60,4.75,z],[61.6,4.3,z],[62.5,3.3,z]],.06,18,6),0xe7e3d8)}for(let i=0;i<5;i++)cut.add(tube([[57.5+i*1.25,[3.3,4.45,4.75,4.45,3.3][i],-45],[57.5+i*1.25,[3.3,4.45,4.75,4.45,3.3][i],-51]],.035,2,5),0xd5d0c3);
-  b.at(50.2,0,-50.2,0,b=>{shop(b,[],14,5,{wall:0xc9b79a,trim:0x5f4938,win:[[-4,1.5,2.4,1.5,4],[0,1.5,2.4,1.5,4],[4,1.5,2.4,1.5,4]]})});cut.at(70,0,-50.2,0,b=>shop(b,[],14,3.6,{wall:0xb0604c,brick:1,trim:0xe2ddd0,win:[[-4,1.5,2.4,1.5,4],[1,1.5,2.4,1.5,4]]}));solid(50.4,-50.4,14,.8,20);solid(69.8,-50.4,14,.8,20);
+  cut2.at(50.2,0,-50.2,0,b=>{shop(b,[],14,5,{wall:0xc9b79a,trim:0x5f4938,win:[[-4,1.5,2.4,1.5,4],[0,1.5,2.4,1.5,4],[4,1.5,2.4,1.5,4]]})});
+  g.add(box(16.5,.02,5.6,.004),0x8a6a50,48.9,-.03,-47.8);for(let i=0;i<14;i++)g.add(box(16.4,.012,.025,.002),0x755741,48.9,-.015,-50.4+i*.4);for(const[x,z,w,d]of[[48.9,-45,16.5,.25],[48.9,-50.6,16.5,.25],[57.05,-47.8,.25,5.6]])g.add(box(w,.42,d,.03),0xb8a58c,x,.15,z);
+  for(let k=0;k<4;k++){const x=44+k*3.4;g.add(cyl(.7,.7,.06,22),0xb58a5e,x,.68,-47.6);g.add(cyl(.08,.28,.68,10),0x5f4938,x,.33,-47.6);for(let i=0;i<3;i++)g.add(cyl(.2,.2,.42,12),0x9b4a3c,x+Math.cos(i*2.1+k)*1.0,.2,-47.6+Math.sin(i*2.1+k)*.9)}cut.at(70,0,-50.2,0,b=>shop(b,[],14,3.6,{wall:0xb0604c,brick:1,trim:0xe2ddd0,win:[[-4,1.5,2.4,1.5,4],[1,1.5,2.4,1.5,4]]}));solid(50.4,-50.4,14,.8,20);solid(69.8,-50.4,14,.8,20);
   // ---- tram street
   g.add(box(44,.02,7,.004),P.asphalt,60,-.03,-54);tracks(g,38,84,-54.2);pave(g,40,80,-52.6,-51.0,P.stone);pave(g,40,80,-58.2,-55.8,P.stone);tramStop(g,b,G,46.6,54.8,-52.3,'めがね橋','35');for(let i=0;i<7;i++)g.add(box(.34,.012,1.9,.002),0xdedbd0,58.2+i*.62,.03,-54.2);
   // ---- banks
@@ -40,7 +44,7 @@ export function buildRiver(world){
   const bridge=br.mesh(flat2);G.add(bridge);const mir=new THREE.Mesh(bridge.geometry,flat2);mir.scale.y=-1;mir.position.y=2*WY+.02;G.add(mir);
   solid(M,BZ,12.9,D-.35,0,{f:x=>deck(x)});for(const s of[-1,1])solid(M,BZ+s*(D/2-.05),12.2,.16,1.35,{y0:-.4});solid(M,BZ,.5,.5,-1.9,{});for(const[x]of[[LX+.8],[RX-.8]])solid(x,BZ,1.7,D,-.75,{y0:-9});
   // ---- water, bed, stepping stones, weir
-  g.add(new THREE.PlaneGeometry(16,30).rotateX(-Math.PI/2),0x59706a,65.7,WY-2.3,-75);for(const s of[-1,1])g.add(box(1.7,.3,24,.01),0x807d73,s<0?LX+.72:RX-.72,LY-.2,-76.8);
+  g.add(new THREE.PlaneGeometry(16,42).rotateX(-Math.PI/2),0x59706a,65.7,WY-2.3,-81);for(const s of[-1,1])g.add(box(1.7,.3,24,.01),0x807d73,s<0?LX+.72:RX-.72,LY-.2,-76.8);
   const water=new THREE.Mesh(new THREE.PlaneGeometry(12.2,27).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({color:0x7f9f9c,transparent:true,opacity:.66}));water.position.set(65.7,WY,-75);water.receiveShadow=true;G.add(water);
   const SZ=-68.4,stones=[];for(let i=0;i<9;i++){const x=RX0+.62+i*1.02;b.add(box(.68,.75,.72,.09,.02),shade(0x99958a,rnd(.93,1.06)),x,LY-.31,SZ+((i%2)-.5)*.14);solid(x,SZ+((i%2)-.5)*.14,.62,.66,LY+.07,{stone:i});stones.push(x)}
   const rip=[];for(let i=0;i<26;i++){const w=new THREE.Mesh(poly([[-.6,0],[-.2,-.04],[.2,-.04],[.6,0],[.2,.03],[-.2,.03]]),new THREE.MeshBasicMaterial({color:0xc3d6d3,transparent:true,opacity:.5}));w.position.set(rnd(62,69.6),WY+.012,rnd(-87,-62.6));w.userData={x:w.position.x,p:rnd(6),s:rnd(.6,1.3)};G.add(w);rip.push(w)}
@@ -60,7 +64,7 @@ export function buildRiver(world){
   const CT={x:49.9,z:-75.3};b.add(box(3.0,.8,.7,.03),0x6a4a36,CT.x,.42,CT.z);b.add(box(3.1,.07,.8,.02),0xcda36c,CT.x,.85,CT.z);solid(CT.x,CT.z,3.05,.78,.9);softs(CT.x,CT.z,4.2,1.8);for(let i=0;i<4;i++)b.add(box(.34,.15,.2,.02),0xe9c45c,CT.x-1.15+(i%2)*.42,.97+(i>>1)*.15,CT.z+.08),b.add(box(.345,.04,.205,.01),0x8a5534,CT.x-1.15+(i%2)*.42,1.045+(i>>1)*.15,CT.z+.08);
   const bn=label('カステラ',.42,1.2,'#8e2b25','#fff3dc',{vert:1});bn.position.set(47.5,1.5,-75.1);G.add(bn);b.add(cyl(.025,.03,2.4,8),0xc9a06a,47.24,1.2,-75.12);
   for(const[x,w,c,s]of[[79.2,0,0xcbbda2,0]]){}b.at(77.4,0,-68,-Math.PI/2,b=>shop(b,[],9,2.6,{wall:0xcbbda2,trim:0x5f4938}));solid(78,-73,1.6,32,20);b.at(65.7,-3,-88,0,b=>{wallStones(b,12.6,3.4,0x86837a)});put(b,64.5,-90,0,14,7,{wall:0xd7cbb4,trim:0x5f6f78,win:[[-4,2.6,2,1.5,3],[0,2.6,2,1.5,3],[4,2.6,2,1.5,3]]});solid(66,-88.6,30,1,20);hillside(b,f,40,84,-97,2,13,18,56);solid(43.6,-68,1,32,20);bush(f,45,.6,-72,1,.8,1.6,P.leaf,120,.25);bush(f,44.6,.6,-58.8,1,.8,1,P.leaf,120,.25);solid(66,-88.4,12,1,9);solid(50,-88,16,1,9);
-  const cm=fadeMat();cutG.add(cut.mesh(cm));G.add(b.mesh(flat2),g.mesh(flat,false,true),f.mesh(flat2,true,false));
+  const cm=fadeMat(),cm2=fadeMat();cutG.add(cut.mesh(cm));cutG2.add(cut2.mesh(cm2));G.add(b.mesh(flat2),g.mesh(flat,false,true),f.mesh(flat2,true,false));
   const low=(x,z)=>z<-65.7&&z>-87.4&&((x>LX&&x<LX+1.6)||(x>RX-1.6&&x<RX));
-  return{group:G,cut:{group:cutG,mat:cm},rip,water,heart,stones,SZ,CT,M,deck,rect:[43,78,-88.4,-44.6],base:(x,z)=>x>LX&&x<RX&&z<-61.8?(low(x,z)?LY:WY-.1):0,low:-2.5,
+  return{group:G,cut:{group:cutG,mat:cm},cut2:{group:cutG2,mat:cm2},rip,water,heart,stones,SZ,CT,M,deck,rect:[43,78,-88.4,-44.6],base:(x,z)=>x>LX&&x<RX&&z<-61.8?(low(x,z)?LY:WY-.1):0,low:-2.5,
     update(t){rip.forEach(w=>{const u=w.userData;w.position.x=u.x+Math.sin(t*.3*u.s+u.p)*.3;w.scale.x=.8+.3*Math.sin(t*.8*u.s+u.p);w.material.opacity=.25+.3*Math.sin(t*.7*u.s+u.p)})}}}

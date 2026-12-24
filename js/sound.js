@@ -19,6 +19,17 @@ export const sfx=(n)=>{if(!ac)return;const t=ac.currentTime,r=Math.random();
   if(n=='oh'){const o=osc('triangle',330,t,.3,env(t,.01,.28,.16));o.frequency.linearRampToValueAtTime(560,t+.1);o.frequency.linearRampToValueAtTime(300,t+.3)}
   if(n=='task')[523,659,784,1047].forEach((f,i)=>pluck(f,.17,i*.085));
   if(n=='bad'){pluck(311,.12);pluck(277,.12,.12)}
+  if(n=='bell')for(const[f,v]of[[1568,.16],[2093,.1],[3140,.05]])for(const d of[0,.22,.5])osc('sine',f,t+d,.7,env(t+d,.003,.6,v));
+  if(n=='tram')for(const d of[0,.34])for(const[f,v]of[[880,.2],[1320,.1],[2210,.05]])osc('sine',f,t+d,1.1,env(t+d,.003,1,v));
+  if(n=='gong'){for(const[f,v]of[[98,.5],[147,.28],[208,.2],[311,.12],[523,.06]])osc('sine',f*(1+r*.02),t,3.4,env(t,.01,3.2,v));noise(t,.5,.14,900,.7)}
+  if(n=='key'){for(const d of[0,.09,.2])noise(t+d,.05,.2,3200,6);noise(t+.42,.12,.4,220,2)}
+  if(n=='gate')for(let i=0;i<5;i++)noise(t+i*.11,.1,.12,300+i*60,5);
+  if(n=='kick'){const o=osc('sine',210,t,.16,env(t,.003,.15,.5));o.frequency.exponentialRampToValueAtTime(90,t+.12)}
+  if(n=='photo'){noise(t,.04,.4,3000,1);noise(t+.09,.05,.3,2000,1)}
+  if(n=='water')for(let i=0;i<14;i++)noise(t+i*.08,.09,.1,1800+Math.random()*900,3);
+  if(n=='kitten')for(const d of[0,.33,.6]){const g=env(t+d,.03,.22,.2),b=ac.createBiquadFilter();b.type='bandpass';b.Q.value=4;b.frequency.value=2000;b.connect(g);const o=ac.createOscillator(),k=.9+Math.random()*.3;o.type='sawtooth';o.frequency.setValueAtTime(820*k,t+d);o.frequency.linearRampToValueAtTime(1150*k,t+d+.08);o.frequency.linearRampToValueAtTime(760*k,t+d+.24);o.connect(b);o.start(t+d);o.stop(t+d+.3)}
+  if(n=='cheer')for(let i=0;i<40;i++)noise(t+i*.045+Math.random()*.03,.03,.14,1300+Math.random()*900,1.4);
+  if(n=='rail')for(let i=0;i<2;i++)noise(t+i*.13,.08,.12,170+i*40,3);
   if(n=='boat')for(let i=0;i<26;i++)noise(t+i*.17,.07,.16,150+(i%2)*50,2)};
 // Tune: a wandering five-note scale. mood 0 = strolling, 1 = up to something, 2 = chase!
 const SC=[293.7,329.6,370,440,493.9,587.3,659.3,740,880];let nx=0,ix=3,n=0;

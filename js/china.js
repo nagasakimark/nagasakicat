@@ -18,7 +18,7 @@ export function buildChina(world){
   // ---- four gates
   const N=chinaGate(4.9,5.6,'長崎新地中華街','NORTH  北'),S=chinaGate(4.9,5.6,'長崎新地中華街','SOUTH  南'),E=chinaGate(4.9,5.6,'長崎新地中華街','EAST  東'),W=chinaGate(3.6,5.2,'長崎新地中華街','WEST  西');
   N.position.set(CX,0,-38.4);S.position.set(CX,0,-15.0);E.position.set(74.4,0,CZ);E.rotation.y=-Math.PI/2;W.position.set(46.2,0,CZ);W.rotation.y=Math.PI/2;
-  const sMat=fadeMat();S.traverse(m=>{if(m.isMesh&&m.material===flat)m.material=sMat});G.add(N,S,E,W);
+  const sMat=fadeMat();S.traverse(m=>{if(m.isMesh&&m.material===flat)m.material=sMat});const nMat=fadeMat();N.traverse(m=>{if(m.isMesh&&m.material===flat)m.material=nMat});G.add(N,S,E,W);
   for(const s of[-1,1]){solid(CX+s*2.45,-38.4,.5,.5,9);solid(CX+s*2.45,-15,.5,.5,9);solid(74.4,CZ+s*2.45,.5,.5,9);solid(46.2,CZ+s*1.8,.5,.5,9)}
   const gates={north:{x:CX,z:-37.2},south:{x:CX,z:-16.2},east:{x:73.0,z:CZ},west:{x:47.7,z:CZ}};
   // ---- restaurants on the north side of the crossing
@@ -33,6 +33,8 @@ export function buildChina(world){
   cut.at(62.55,0,-33.6,-Math.PI/2,q=>shop(q,[],9.6,4.6,{wall:0xc7a08c,trim:0x3d3532,win:[[0,1.5,3,1.4,5]]}));solid(68.7,-31.6,12.2,5.8,20);solid(65.2,-34.5,5.2,9,20);solid(77.5,-31,6,5,20);
   // floor plan that shows when the shops fade away
   g.add(box(12.2,.02,8.6,.004),0x8a6a50,68.7,-.02,-33.4);for(let i=0;i<20;i++)g.add(box(12.1,.012,.03,.002),0x755741,68.7,-.004,-37.5+i*.43);for(const[x,z,w,d]of[[68.7,-28.9,12.2,.3],[62.8,-33.4,.3,9.2],[68.7,-37.8,12.2,.3]])g.add(box(w,.4,d,.03),0xb8a58c,x,.12,z);for(const[x,z]of[[65.4,-32],[69.6,-33.4],[66,-35.6]]){g.add(cyl(.8,.8,.07,24),0x8e2b25,x,.75,z);g.add(cyl(.09,.3,.75,12),0x5f4938,x,.37,z);for(let i=0;i<4;i++)g.add(cyl(.22,.22,.45,14),0xc9a06a,x+Math.cos(i*1.57+.7)*1.15,.22,z+Math.sin(i*1.57+.7)*1.15)}
+  // the canal side south of the tram street
+  g.add(new THREE.PlaneGeometry(60,13).rotateX(-Math.PI/2),0x7fa07c,60,-.05,-2.3);g.add(box(60,.1,.4,.02),0xbdb9ae,60,.0,-8.75);for(let x=36;x<86;x+=.95)bush(f,x,.42,-8.2,.62,.45,.42,P.leaf2,52,.2);pave(g,36,86,-6.9,-5.2,0xb8b2a4,{wl:1,wh:1.6});for(let i=0;i<26;i++)tuft(f,rnd(40,80),0,rnd(-7.4,-3),rnd(.14,.26),6);for(const[x,z]of[[44,-4],[52.4,-3.4],[60.6,-4.2],[70,-3.6]])bush(f,x,.55,z,1.1,.7,.8,P.leaf,110,.24);
   // walls beyond the east and west gates
   for(const[x,s]of[[42.4,1],[78.0,-1]]){b.at(x,0,CZ,s*Math.PI/2,q=>shop(q,[],7,5,{wall:0xb9b2a3,trim:0x5f5a52,win:[[-1.8,1.6,1.4,1.4,2],[1.8,1.6,1.4,1.4,2]]}));solid(x-s*.4,CZ,1,8,20)}
   // ---- Minato Park (south-west): grass, path, pavilion, lantern statues
@@ -69,4 +71,4 @@ export function buildChina(world){
   const barr=new Bag();for(const x of[-1.6,1.55]){barr.add(box(.95,.12,.05,.012),0xe8b93a,x,.62,0);barr.add(box(.95,.12,.05,.012),0xe8b93a,x,.3,0);for(let i=0;i<4;i++)barr.add(box(.13,.12,.055,.004),0x3a3d40,x-.36+i*.25,.62,0,0,0,.4);for(const s of[-1,1])barr.add(box(.05,.8,.3,.012),0x8d9093,x+s*.42,.4,0)}const bar=barr.mesh();const block=new THREE.Group();block.add(bar,bike);block.position.set(60,0,-40.2);G.add(block);const blockS=solid(60,-40.2,4.4,.5,9);
   const cm=fadeMat();cutG.add(cut.mesh(cm));cutG.traverse(m=>{if(m.isMesh&&(m.material===flat||m.material===flat2))m.material=cm});
   G.add(b.mesh(flat2),g.mesh(flat,false,true),f.mesh(flat2,true,false));
-  return{group:G,gates,CT,gong,ladder,block,bike,bar,blockS,cut:{group:cutG,mat:cm},cutS:{group:S,mat:sMat},rect:[40.6,77,-44.6,-8.6],base:(x,z)=>z<-39.7?(Math.abs(x-60)<2.4?0:-9):0}}
+  return{group:G,gates,CT,gong,ladder,block,bike,bar,blockS,cut:{group:cutG,mat:cm},cutS:{group:S,mat:sMat},cutN:{group:N,mat:nMat},rect:[40.6,77,-44.6,-8.6],base:(x,z)=>z<-39.7?(Math.abs(x-60)<2.4?0:-9):0}}

@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Naughty Cat</title>
-<meta name="claude:search" content="A playable 3D game demo set in a small Nagasaki harbour. You are a calico cat with a list of naughty jobs in simple English, such as drinking the milk or taking a hat, while two villagers fish, read, sweep and chase you. Flat storybook colours, seen from above. A stealth comedy game for elementary English learners.">
+<title>Nagasaki Cat</title>
+<meta name="description" content="Walk around Nagasaki as a calico cat: the harbour, Oura Church, Chinatown and Megane Bridge. Read simple English jobs, watch the people, and find out how to do each one.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700&display=swap">
 <style>
@@ -17,19 +17,20 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="A harbour town seen from above. You are the cat."></canvas>
+<canvas id="c" aria-label="Nagasaki seen from above. You are the cat."></canvas>
 <style>
 #title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:0 4vw 6vh max(50vw,calc(100vw - 660px));color:#fff;pointer-events:none}
 #title h1{font:400 clamp(42px,5.4vw,84px)/1 'Mochiy Pop One',sans-serif;margin:0;text-shadow:0 3px 0 rgba(35,60,85,.45)}
 #title p{margin:0;font-size:clamp(18px,2vw,23px);font-weight:700;text-shadow:0 1px 3px rgba(30,45,60,.75)}
-#title button{pointer-events:auto;align-self:flex-start;background:var(--red);color:#fff;font-weight:700;font-size:22px;padding:11px 34px;border-radius:14px;margin-top:8px}
+#title .row{display:flex;gap:12px;flex-wrap:wrap}#title #over{background:rgba(35,60,85,.62);font-size:18px;padding:11px 22px}#title button{pointer-events:auto;align-self:flex-start;background:var(--red);color:#fff;font-weight:700;font-size:22px;padding:11px 34px;border-radius:14px;margin-top:8px}
 @media(max-aspect-ratio:1.2){#title{justify-content:flex-end;padding:0 24px 9vh}}
 </style>
-<div id="title"><h1>Naughty Cat</h1><p lang="ja">いたずらな ネコに なって、<br>英語の リストを ぜんぶ やろう。</p><p id="load">Loading the town…</p><button id="start" type="button" hidden>Play</button></div>
+<div id="title"><h1>Nagasaki Cat</h1><p lang="ja">長崎の ネコに なって、町を 歩こう。<br>英語の「To do」を ぜんぶ できるかな？</p><p id="load">Loading the town…</p><div class="row"><button id="start" type="button" hidden>Play</button><button id="over" type="button" hidden>Start again</button></div></div>
 <style>
 #card{position:fixed;left:14px;top:14px;width:min(318px,calc(100vw - 28px));background:var(--paper);border-radius:10px 10px 14px 14px;box-shadow:0 3px 0 rgba(40,48,58,.22);overflow:hidden;transition:transform .25s}
 #card.ping{transform:scale(1.035)}
 #fold{width:100%;display:flex;justify-content:space-between;align-items:center;background:var(--sea);color:#fff;font-weight:700;padding:7px 14px;min-height:44px;font-size:18px;text-align:left}
+#where b{margin-right:9px}#where span{font-size:15px;opacity:.9}#tasks .hint{font-size:15px;line-height:1.35;color:#8a3a26;font-weight:700;padding-top:3px}
 #tasks{list-style:none;margin:0;padding:3px 0 5px}.fold #tasks{display:none}
 #tasks li{display:flex;align-items:center;gap:8px;padding:5px 9px 5px 14px;position:relative}#tasks li+li{border-top:2px dotted var(--soft)}
 #tasks div{flex:1}#tasks p{margin:0;line-height:1.28;font-size:18px}#tasks .ja{font-size:15px;color:#48626f;font-weight:700;padding-top:2px}
@@ -42,17 +43,21 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 #pad button{width:88px;height:88px;border-radius:50%;background:var(--paper);font-weight:700;font-size:18px;line-height:1.1;box-shadow:0 4px 0 rgba(40,48,58,.25);touch-action:none}#pad button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(40,48,58,.25)}
 #pad #act{grid-column:2;grid-row:1/3;width:122px;height:122px;background:var(--red);color:#fff;font-size:23px}
 #pad small{display:block;font-size:13px;font-weight:400;opacity:.8}@media(hover:none){#pad small{display:none}}
+#card,#mute,#pad{transition:opacity .4s,transform .25s}.film #card,.film #pad{opacity:0;pointer-events:none}
+#place{position:fixed;left:0;right:0;top:24%;text-align:center;color:#fff;opacity:0;transition:opacity .7s;pointer-events:none;text-shadow:0 3px 0 rgba(35,60,85,.45),0 0 18px rgba(35,60,85,.35)}#place.on{opacity:1}#place b{display:block;font:400 clamp(34px,5vw,66px)/1.1 'Mochiy Pop One',sans-serif}#place span{font-size:clamp(18px,2.2vw,28px);font-weight:700}
+#fade{position:fixed;inset:0;background:#24323f;opacity:0;pointer-events:none;transition:opacity .35s}#fade.on{opacity:1}#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}#flash.on{animation:fl .5s}@keyframes fl{0%{opacity:.85}}
 #mute{position:fixed;right:18px;top:14px;background:var(--paper);border-radius:22px;padding:0 16px;height:44px;font-size:16px}
 #cap{position:fixed;width:max-content;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:21px;font-weight:700;padding:7px 20px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100vw - 32px);text-align:center}#cap.on{opacity:1}
 .say{position:fixed;left:0;top:0;background:#fff;font-weight:700;font-size:19px;padding:5px 15px;border-radius:18px;white-space:nowrap;opacity:0;transition:opacity .15s;pointer-events:none}.say.on{opacity:1}
 .say::after{content:'';position:absolute;left:50%;bottom:-9px;margin-left:-8px;border:8px solid transparent;border-top:10px solid #fff;border-bottom:0}
 @media(max-width:720px){#cap{bottom:170px;font-size:18px}#pad button{width:74px;height:74px;font-size:16px}#pad #act{width:104px;height:104px;font-size:20px}.say{font-size:16px}#mute{top:70px;right:14px}}
 </style>
-<div id="says"></div>
+<div id="says"></div><div id="flash"></div><div id="fade"></div>
 <div id="ui" class="ui" hidden>
-<div id="card"><button id="fold" type="button" aria-expanded="true"><span>Naughty list</span><span id="count"></span></button><ul id="tasks"></ul></div>
+<div id="card"><button id="fold" type="button" aria-expanded="true"><span id="where"></span><span id="count"></span></button><ul id="tasks"></ul></div>
 <button id="mute" type="button" aria-pressed="false">Sound on</button>
 <div id="cap" role="status"></div>
+<div id="place" aria-hidden="true"></div>
 <div id="pad"><button id="meow" type="button">Meow<small>M key</small></button><button id="jump" type="button">Jump<small>Space</small></button><button id="act" type="button"><b>Sit</b><small>E key</small></button></div>
 </div>
 <style>
@@ -60,10 +65,10 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 #end div{background:var(--paper);border-radius:18px;padding:22px 30px 26px;width:min(640px,100%)}
 #end h2{font:400 38px/1.1 'Mochiy Pop One',sans-serif;margin:0 0 10px;color:var(--sea)}
 #learn{list-style:none;margin:0 0 18px;padding:0}#learn li{display:flex;flex-wrap:wrap;gap:0 16px;justify-content:space-between;padding:5px 0;border-top:2px dotted var(--soft);font-weight:700}#learn [lang=ja]{color:#48626f;font-size:15px}
-#again{background:var(--red);color:#fff;font-weight:700;font-size:19px;padding:10px 26px;border-radius:12px}
+#end p{margin:0 0 12px}#end ul{max-height:38vh;overflow:auto}#keep{background:var(--sea);color:#fff;font-weight:700;font-size:19px;padding:10px 26px;border-radius:12px}#again{background:var(--red);color:#fff;font-weight:700;font-size:19px;padding:10px 26px;border-radius:12px}
 </style>
-<div id="end" hidden><div><h2>What a naughty cat!</h2><ul id="learn"></ul><button id="again" type="button">Play again</button></div></div>
+<div id="end" hidden><div><h2>Thank you, cat!</h2><p>The three kittens are full and happy. Everyone in Nagasaki loves you.<br><span lang="ja">子ネコたちは おなかいっぱい。みんな ともだちに なりました。</span></p><ul id="learn"></ul><button id="keep" type="button">Keep walking</button> <button id="again" type="button">Play again</button></div></div>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
-<script type="module" src="js/game.js"></script>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>

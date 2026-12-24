@@ -37,7 +37,7 @@ export function buildSlope(world){
   // ---- right side: stone wall, hedge, hydrangeas and a view of trees
   b.at(6.55,0,0,-Math.PI/2,b=>{});for(let z=S0-.6;z>S1;z-=1.5){const y=hill(z);b.add(box(.45,1.0,1.46,.05,.02),shade(0x9a968a,rnd(.93,1.06)),6.55,y+.28,z);b.add(box(.55,.1,1.5,.03),0xb1ada1,6.55,y+.82,z);solid(6.55,z,.5,1.55,y+.86)}
   for(let z=-16.4;z>-31;z-=1.25){const y=hill(z);bush(f,7.6+rnd(-.2,.3),y+.95,z,.95,.85,.8,P.leaf,110,.24)}for(const[z,c]of[[-18.2,[0x7f93d0,0x9aa9dd]],[-23.6,[0xb48cc6,0xd39ab8]],[-28.6,[0x7f93d0,0xb48cc6]]])hydrangea(f,7.0,hill(z)+.5,z,.85,.95,c);
-  g.at(-13,0,S0,0,g=>g.add(new THREE.PlaneGeometry(16,len+2).rotateX(-Math.PI/2),0x74997a,0,.3,-len/2),ang);for(let i=0;i<22;i++){const z=rnd(-31,-18);bush(f,rnd(-14,-8),hill(z)+1.0,z,rnd(1,1.7),rnd(1,1.6),rnd(1,1.5),i%2?P.leaf:P.leaf2,80,.34)}
+  g.at(-13,0,S0,0,g=>g.add(new THREE.PlaneGeometry(16,len+2).rotateX(-Math.PI/2),0x74997a,0,.3,-len/2-2.6),ang);for(let i=0;i<22;i++){const z=rnd(-31,-18);bush(f,rnd(-14,-8),hill(z)+1.0,z,rnd(1,1.7),rnd(1,1.6),rnd(1,1.5),i%2?P.leaf:P.leaf2,80,.34)}
   g.at(12,0,S0,0,g=>g.add(new THREE.PlaneGeometry(10.8,len).rotateX(-Math.PI/2),0x74997a,0,.6,-len/2),ang);for(let i=0;i<16;i++){const z=rnd(-31,-16);bush(f,rnd(9.2,14),hill(z)+1.2,z,rnd(.9,1.5),rnd(.9,1.3),rnd(.9,1.4),i%2?P.leaf:P.leaf2,90,.32)}
   for(const z of[-16.8,-24.2])lampPost(b,5.75,hill(z),z),sol(5.75,z,.3,.3,3);
   // ---- cart, bench, red post box, tap

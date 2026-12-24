@@ -103,11 +103,14 @@ export function buildHarbor(world){const scene=new THREE.Group();world.add(scene
   brl(9.0,-4.0,0x8a6547);
   g.add(box(.95,.03,.5,.01),0x74736c,-1.4,.0,1.9,0,.03);for(let i=0;i<7;i++)g.add(box(.055,.02,.4,.004),0x4f5150,-1.79+i*.13,.016,1.9,0,.03);
   // street lamp
-  b.add(cyl(.07,.1,5.6,12),0x5b625f,-.4,2.8,-4.55);solid(-.4,-4.55,.24,.24,9);softs(-.4,-4.55,.7,.7);
+  bb.add(cyl(.07,.1,5.6,12),0x5b625f,-.4,2.8,-4.55);solid(-.4,-4.55,.24,.24,9);softs(-.4,-4.55,.7,.7);
   // grass in the gaps
   for(let i=0;i<50;i++){const x=rnd(-9,9.3),zz=[-5.0,-4.95,rnd(-4.6,3.6)][i%3],q=rnd(.16,.34);if(i%3<2||!solids.some(s=>x>s.x0-.3&&x<s.x1+.3&&zz>s.z0-.3&&zz<s.z1+.3))tuft(f,x,0,zz,q,7)}for(let i=0;i<26;i++)tuft(f,-9.05,0,rnd(-7,-.5),rnd(.2,.4),7);for(let i=0;i<8;i++)tuft(f,-9.6-i*.52,.25+i*.24,-.2+rnd(.15),.25,6);
   for(let i=0;i<22;i++){const x=rnd(-8.6,9),zz=rnd(-4.8,3.6);g.add(poly(blob(rnd(.03,.06),7,.2)),shade(0x8fa565,rnd(.9,1.1)),x,.012,zz)}
   g.add(new THREE.PlaneGeometry(1.8,5).rotateX(-Math.PI/2),0x9b998f,1.5,-.034,-7.4);pave(g,.62,2.4,-9.4,-5.2,C.stone);
+  // floors and low walls that show when the house fronts fade away
+  const plan=(x0,x1,c,wc)=>{const w=x1-x0,x=(x0+x1)/2;g.add(box(w-.1,.02,3.1,.004),c,x,.0,-7.05);for(let i=0;i<8;i++)g.add(box(w-.12,.012,.025,.002),shade(c,.86),x,.012,-8.5+i*.4);for(const zz of[-5.55,-8.65])g.add(box(w,.42,.22,.03),wc,x,.16,zz);for(const xx of[x0+.1,x1-.1])g.add(box(.22,.42,3.2,.03),wc,xx,.16,-7.1)};plan(-6.8,.55,0x8a6a50,0xb09a7c);plan(2.45,9.4,0x937660,0xa9bfb0);
+  for(const[x,zz,c]of[[-5.2,-7.1,0xb58a5e],[-2.0,-7.4,0xb58a5e],[5.0,-7.1,0xc9b18c]]){g.add(cyl(.62,.62,.06,22),c,x,.62,zz);g.add(cyl(.07,.24,.62,10),C.woodD,x,.3,zz);for(let i=0;i<3;i++)g.add(cyl(.2,.2,.4,12),shade(c,.88),x+Math.cos(i*2.1+.5)*.95,.2,zz+Math.sin(i*2.1+.5)*.8)}g.add(box(1.5,.8,.6,.04),C.woodD,7.9,.4,-8.0);
   const cutM=fadeMat();front.add(bb.mesh(cutM),bf.mesh(cutM));scene.add(b.mesh(),g.mesh(flat,false,true),f.mesh(flat2,true,false));
   // ---- sea
   const sea=new THREE.Mesh(new THREE.PlaneGeometry(90,70).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({color:C.sea}));sea.position.set(10,-1.25,0);sea.receiveShadow=true;scene.add(sea);
@@ -128,7 +131,7 @@ export function buildHarbor(world){const scene=new THREE.Group();world.add(scene
   const wake=soft(5.3,QZ+1.35,6,3,-1.23);scene.add(wake);
   // a basket where three kittens live
   {const k=new Bag();k.add(lathe([[0,.02],[.44,.02],[.56,.3],[.6,.32],[.6,.36],[.5,.34],[.4,.08],[0,.08]],22),0xb98d58);for(const y of[.1,.18,.26])k.add(new THREE.TorusGeometry(.47+y*.3,.018,5,26).rotateX(Math.PI/2),0x99713f,0,y,0);k.add(poly(blob(.42,18,.06),.05,.02),0xd98d86,0,.09,0);const m=k.mesh();m.position.set(.35,.12,-.28);boat.add(m)}
-  return{group:scene,cut:{group:front,mat:cutM},doors,gateS,boat,boatS,flag,waves,noren,drum,D,T,BN,U,F,boxes,rope,wake,
+  return{group:scene,rect:[-16,13,-9.4,9],base:(x,z)=>x<QX&&z<QZ?0:-1.25,sea:(x,z,h)=>h<-1.1,wy:-1.2,out:(x,z)=>{let X=Math.max(-8.4,Math.min(QX-1.1,x)),Z=Math.min(z,QZ-1.1);if(solids.some(s=>!s.off&&X>s.x0-.3&&X<s.x1+.3&&Z>s.z0-.3&&Z<s.z1+.3)){X=.2;Z=2.2}return[X,Z,0]},cut:{group:front,mat:cutM},doors,gateS,boat,boatS,flag,waves,noren,drum,D,T,BN,U,F,boxes,rope,wake,
     update(t){noren.forEach((n,i)=>n.rotation.x=Math.sin(t*1.1+i*.5)*.06);waves.forEach(w=>{const u=w.userData;w.position.x=u.x+Math.sin(t*.25*u.s+u.p)*.5;w.scale.x=.75+.35*Math.sin(t*.8*u.s+u.p);w.material.opacity=.5+.4*Math.sin(t*.6*u.s+u.p)});flag.rotation.y=.35+Math.sin(t*2.1)*.16}}
 }
 // ---- loose props

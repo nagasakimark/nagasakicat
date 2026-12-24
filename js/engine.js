@@ -69,17 +69,17 @@ function option(){if(K.busy>0||K.air||E.hidden||K.ride)return null;const y=K.y;
     let b=null,q=9;for(const c of E.boxes){const d=Math.hypot(c.x-K.x,c.z-K.z),e=d+Math.abs(angDiff(K.yaw,Math.atan2(c.x-K.x,c.z-K.z)))*.35;if(d<(c.r||1.35)&&Math.abs((c.y||0)-y)<1.3&&e<q){q=e;b=c}}if(b)return{w:'Put in',k:'box',b};
     for(const t of E.tables)if(y<t.y-.4&&near(t.x,t.z,t.r||1.4)<9)return{w:'Put on',k:'table',t};return{w:'Put down',k:'drop'}}
   let best=null,m=9;const t=(d,o)=>{if(d<m){m=d;best=o}};
-  for(const i of Object.values(items)){if(i.off)continue;if(i.state=='home'||i.state=='ground'||i.state.startsWith('box')){const p=i.mesh.position;if(i.roll){if(Math.abs(p.y-y)<.7)t(near(p.x,p.z,1.2),{w:'Push',k:'push',i})}else if(i.eat&&i.state=='ground'){if(Math.abs(p.y-y)<.6)t(near(p.x,p.z,1.2)-.2,{w:'Eat',k:'eat',i})}else if(Math.abs(p.y-y)<i.reach&&!(i.onlyLow&&y>.4&&Math.hypot(p.x-K.x,p.z-K.z)<.6))t(near(p.x,p.z,i.r||1.3),{w:'Get',k:'get',i})}
-    else if(i.state=='head'&&i.canGet){const p=ipos(i);t(near(p.x,p.z,1.9)*.4+(i.canGet()?0:.5),{w:'Get',k:'hat',i})}}
+  for(const i of Object.values(items)){if(i.off)continue;if(i.state=='home'||i.state=='ground'||i.state.startsWith('box')){const p=i.mesh.position;if(i.roll){if(Math.abs(p.y-y)<.7)t(near(p.x,p.z,1.2),{w:'Push',k:'push',i})}else if(i.eat&&i.state=='ground'){if(Math.abs(p.y-y)<.6)t(near(p.x,p.z,1.2)-.2,{w:'Eat',k:'eat',i})}else if(Math.abs(p.y-y)<i.reach&&!(i.onlyLow&&y>.4&&Math.hypot(p.x-K.x,p.z-K.z)<.6))t(near(p.x,p.z,i.r||1.5),{w:'Get',k:'get',i})}
+    else if(i.state=='head'&&i.canGet&&(i.near??i.canGet)()){const p=ipos(i);t(near(p.x,p.z,1.9)*.4+(i.canGet()?0:.5),{w:'Get',k:'hat',i})}}
   for(const s of spots)if(!s.need&&(!s.when||s.when())&&Math.abs((s.y||0)-y)<(s.dy||1.1))t(near(s.x,s.z,s.r||1.3)-(s.pri||0),{w:s.w,k:'spot',s});
   if(best)return best;return K.sit?{w:'Stand up',k:'up'}:{w:'Sit',k:'sit'}}
-E.option=option;
+E.option=option;E.specials=[];E.special=()=>{for(const f of E.specials){const o=f();if(o)return o}return null};E.path=path;
 let aft=null;export const act=(mode,t,fn,at)=>{K.mode=mode;K.busy=t;K.v=0;K.sit=false;aft={t:at??0,fn}};
 export const face=(x,z,y=0,r=.72)=>{K.want=Math.atan2(x-K.x,z-K.z);K.aim={x,z,r};K.th=clamp(y-K.y,0,1.1)};
 const guardOf=g=>{const n=typeof g=='function'?g():g;return n&&n.on&&!n.asleep&&!n.lock&&n.state=='post'?n:null};
 function doAct(){const o=option();if(!o||!E.playing)return;S.start();K.still=0;
   if(o.k=='get'){const i=o.i,p=i.mesh.position;face(p.x,p.z,p.y);act('grab',.42,()=>{if(i.state=='npc')return;const g=guardOf(i.guard);if(g&&g.dist(K)<(i.gr||3)){g.run(nono(g,i));return}if(i.take&&i.take()===false)return;hold(i);cap(i.say||`I have the ${i.en}.`);const n=i.owner;if(n&&n.on&&!n.asleep&&!n.lock&&(n.sees(K,5.5)||n.dist(K)<2.7))n.run(chase(n,i))},.16)}
-  if(o.k=='hat'){const i=o.i,p=ipos(i),n=i.owner;face(p.x,p.z,Math.min(p.y,K.y+.85),1.02);if(!i.canGet()){act('grab',.3,()=>{S.sfx('bad');i.no?.()},.2);return}act('grab',.4,()=>{if(!i.canGet())return i.no?.();hold(i);cap(i.say);complete(i.task);const a=K.yaw;K.aim=null;K.pvx=-Math.sin(a)*1.7;K.pvz=-Math.cos(a)*1.7;K.pushT=.2;i.got?.()},.18)}
+  if(o.k=='hat'){const i=o.i,p=ipos(i),n=i.owner;face(p.x,p.z,Math.min(p.y,K.y+.85),1.02);if(!i.canGet()){act('grab',.3,()=>{S.sfx('bad');i.no?.()},.2);return}act('grab',.4,()=>{if(!i.canGet())return i.no?.();hold(i);cap(i.say);if(i.task)complete(i.task);const a=K.yaw;K.aim=null;K.pvx=-Math.sin(a)*1.7;K.pvz=-Math.cos(a)*1.7;K.pushT=.2;i.got?.()},.18)}
   if(o.k=='box'){const b=o.b;face(b.x,b.z,(b.y||0)+.45,b.ar||.9);act('grab',.4,()=>{const i=K.hold;if(!i)return;K.hold=null;scene.attach(i.mesh);i.mesh.position.set(b.x+rnd(-.12,.12),(b.y||0)+.75,b.z+rnd(-.06,.06));i.mesh.rotation.set(0,rnd(6),i.lie,'YXZ');i.state='box:'+b.name;i.vy=0;i.floor=(b.y||0)+(b.floor??.09)+i.lift;S.sfx('drop');cap(`The ${i.en} is in the ${b.en}.`);for(const f of E.onPut)f(i,b)},.18)}
   if(o.k=='table'){const b=o.t;face(b.x,b.z,b.y,b.ar||1.0);act('grab',.4,()=>{const i=K.hold;if(!i)return;K.hold=null;scene.attach(i.mesh);i.mesh.position.set(b.px??b.x,b.y+.3,b.pz??b.z);i.mesh.rotation.set(0,rnd(6),i.lie,'YXZ');i.state='ground';i.vy=0;i.floor=b.y+i.lift;S.sfx('drop');cap(`The ${i.en} is on the ${b.en}.`);for(const f of E.onPut)f(i,b)},.18)}
   if(o.k=='drop')act('grab',.3,()=>drop(),.14);
@@ -90,7 +90,7 @@ function doAct(){const o=option();if(!o||!E.playing)return;S.start();K.still=0;
 E.doAct=doAct;
 function jump(){if(K.busy>0||K.air||E.hidden||K.ride||!E.playing)return;K.vy=5.7;K.air=true;K.sit=false;K.still=0;S.sfx('jump')}
 function meow(){if(K.meow>0||K.mode=='drink'||E.hidden||!E.playing)return;S.start();if(K.hold){drop();cap('Oops!')}K.meow=.55;S.sfx('meow');puff('lines',cat.B.head.getWorldPosition(V(0,0,0)).add(V(0,.5,0)),{s:.75,d:.5});let used=false;for(const f of E.onMeow)used=f()||used;if(used)return;
-  for(const n of npcs)if(n.on&&!n.asleep&&!n.lock&&n.dist(K)<3&&n.cool<=0&&n.chat){n.cool=9;n.run(hello(n))}}
+  for(const n of npcs)if(n.on&&!n.asleep&&!n.lock&&n.state=='post'&&n.dist(K)<3&&n.cool<=0&&n.chat){n.cool=9;n.run(hello(n))}}
 Object.assign(E,{jump,meow});
 
 // ------------------------------------------------------------------ input
@@ -153,17 +153,17 @@ export function* recover(n,i){n.state='look';n.say(n.L.where?.(i)||`Where is my 
   if(i.state=='cat'){if(n.sees(K,9)||n.dist(K)<3)return yield*chase(n,i);n.say('Hmm...');yield*wait(n,1.2,'think');if(i.state=='cat')return}
   const p=i.mesh.position;if(!inR(n.q.rect,p.x,p.z,.3)){toHome(i);return}const[x,z]=spot(n,p.x,p.z);yield*go(n,x,z,1.7);if(i.state!='ground'&&!i.state.startsWith('box'))return;yield*turnTo(n,p.x,p.z);yield*wait(n,.6,'bend');if(i.state!='ground'&&!i.state.startsWith('box'))return;n.say('Here it is!');give(n,i);S.sfx('get');yield*wait(n,.4,'idle');yield*bringHome(n,i)}
 export const lost=n=>Object.values(items).find(i=>i.owner==n&&!i.off&&!i.keep&&!['home','head','npc'].includes(i.state));
-export function* tidy(n){const i=lost(n);if(i&&(i.state!='cat'||i.home.head))yield*recover(n,i)}
+export function* tidy(n){yield;const i=lost(n);if(i)yield*recover(n,i)}
 export function* nono(n,o){n.state='nono';n.a.look=V(K.x,K.y+.5,K.z);S.sfx('oh');n.say(o?.no||'No, no!');yield*wait(n,.35,'shoo');if(n.dist(K)<3.4)scare(n.x,n.z);yield*wait(n,1.2,'shoo',()=>{n.a.look.set(K.x,K.y+.5,K.z)});yield*wait(n,.8,'cross');n.a.look=null;n.run(n.main())}
 export function* hello(n){n.a.look=V(K.x,K.y+.4,K.z);const L=n.L.hi||['Hello, cat!','You are cute!','Good morning, cat!'];n.say(L[rnd(L.length)|0]);yield*wait(n,1.7,null,()=>{n.a.look.set(K.x,K.y+.4,K.z)});hearts(n.head(),1);n.a.look=null;n.run(n.main())}
 export function* jumpy(n,line='Wow! What’s that?!'){n.state='fright';n.lock=true;n.say(line);S.sfx('oh');puff('lines',n.head(),{s:.9});yield*rise(n,'fright');yield*wait(n,1.5,'fright')}
 export function* watch(n,x,z,t,line,pose='idle',ax,az){n.lock=true;n.state='look';if(line)n.say(line);const[gx,gz]=spot(n,x,z);yield*go(n,gx,gz,2.3);n.lock=true;yield*turnTo(n,ax,az);if(line)n.say(line);yield*wait(n,t,pose);n.lock=false}
-function stepNpc(n,dt){if(!n.on){return}n.cool-=dt;if(E.playing&&!n.lock&&!E.hush){const h=K.hold;if(h&&h.owner==n&&n.state!='chase'&&n.state!='look'&&n.state!='nono'&&!n.asleep&&!K.ride&&n.sees(K,5.5))n.run(chase(n,h));else if(n.cool<=0&&n.state=='post'&&!n.asleep){const i=lost(n);if(i&&i.state=='ground'&&n.sees(i.mesh.position,5)){n.cool=4;n.run((function*(){yield*recover(n,i);n.run(n.main())})())}}}
+function stepNpc(n,dt){if(!n.on){return}n.cool-=dt;if(E.playing&&!n.lock&&!E.hush){const h=K.hold;if(h&&h.owner==n&&n.state!='chase'&&n.state!='look'&&n.state!='nono'&&!h.friendly&&!n.asleep&&!K.ride&&n.sees(K,5.5))n.run(chase(n,h));else if(n.cool<=0&&n.state=='post'&&!n.asleep){const i=lost(n);if(i&&i.state=='ground'&&n.sees(i.mesh.position,5)){n.cool=4;n.run((function*(){yield*recover(n,i);n.run(n.main())})())}}}
   n.gen&&n.gen.next();const r=n.a.root;if(n.fix){r.position.set(...n.fix.p);r.rotation.y=n.fix.yaw;n.x=n.fix.p[0];n.z=n.fix.p[2];n.sh.visible=false}else{const g=ground(n.x,n.z,n.y+.3)[0];n.y=damp(n.y,Math.max(g,n.y-2),14,dt);r.position.set(n.x,n.y,n.z);r.rotation.y=n.yaw;n.sh.visible=true;n.sh.position.set(n.x,g+.014,n.z)}
   n.a.update(dt,n.fix?0:n.v);
   if(n.a.tool){const A=n.a.B.ahR.getWorldPosition(V(0,0,0)),sw=n.a.pose=='sweep'&&n.v<.1,B=sw?n.a.B.ahL.getWorldPosition(V(0,0,0)):A.clone().add(V(0,1,0)),d=B.sub(A).normalize();n.a.tool.quaternion.setFromUnitVectors(V(0,1,0),d);n.a.tool.position.copy(A).addScaledVector(d,sw?-.62:-.5)}
   if(n.sayT>0){n.sayT-=dt;if(n.sayT<=0)n.tag.classList.remove('on')}
-  if(n.sayT>-.3){const p=n.head().project(cam),W=innerWidth,H=innerHeight,w=n.tag.offsetWidth/2+6;n.tag.style.transform=`translate(${clamp((p.x+1)/2*W,w,W-w).toFixed(1)}px,${clamp((1-p.y)/2*H,46,H-8).toFixed(1)}px) translate(-50%,-100%)`}}
+  if(n.sayT>-.3){const p=n.head().project(cam),far=p.z>1||Math.abs(p.x)>1.12||p.y>1.35||p.y<-1.25;n.tag.classList.toggle('on',n.sayT>0&&!far);const W=innerWidth,H=innerHeight,w=n.tag.offsetWidth/2+6;n.tag.style.transform=`translate(${clamp((p.x+1)/2*W,w,W-w).toFixed(1)}px,${clamp((1-p.y)/2*H,(p.x+1)/2*W+w>W-140?104:46,H-8).toFixed(1)}px) translate(-50%,-100%)`}}
 
 // ------------------------------------------------------------------ camera
 const cp=E.cp={x:-3,y:0,z:.4,d:27,p:.7,yaw:YAW};
@@ -186,4 +186,4 @@ export function step(dt){E.DT=dt;E.T+=dt;for(let i=timers.length;i--;){const t=t
 let last=0,slow=0,fr=0;
 export function frame(t){const raw=t-last,dt=Math.min(raw/1000||.016,.05);last=t;step(dt);R.render(scene,cam);
   if(raw<200&&++fr>40){slow=damp(slow,raw,1,.05);if(slow>30&&px>.7){px=Math.max(.7,px-.2);slow=0;fr=0;size();if(px<=1&&sun.shadow.mapSize.x>1024){sun.shadow.mapSize.set(1024,1024);sun.shadow.map?.dispose();sun.shadow.map=null}}}requestAnimationFrame(frame)}
-E.stepCam=stepCam;export {S,mkGrid,zones,solids,solid,zoneAt,ground,reach,path};
+E.stepCam=stepCam;E.fx=fx;export {items,npcs,spots,S,mkGrid,zones,solids,solid,zoneAt,ground,reach,path};
