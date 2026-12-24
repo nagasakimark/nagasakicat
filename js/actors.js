@@ -6,7 +6,7 @@ const bit=(par,at,g,c,x,y,z,sx=1,sy=sx,sz=sx,rz=0,rx=0)=>{const m=new THREE.Mesh
 const B1=ball(1,16,12);
 
 // ------------------------------------------------------------------ CAT
-export function makeCat(){
+export function makeCat(look={}){
   const bones=[['hips',null,[0,.46,-.26]],['spine','hips',[0,.47,0]],['chest','spine',[0,.46,.24]],['neck','chest',[0,.54,.36]],['head','neck',[0,.70,.50]],
     ['earL','head',[.13,.86,.52]],['earR','head',[-.13,.86,.52]],
     ['t1','hips',[0,.54,-.42]],['t2','t1',[0,.68,-.53]],['t3','t2',[0,.83,-.58]],['t4','t3',[0,.96,-.56]]];
@@ -19,7 +19,7 @@ export function makeCat(){
       {a:[s*.115,.42,-.29],b:[s*.115,.22,-.29],r:.12,r2:.066,bone:'bu'+n},{a:[s*.115,.22,-.29],b:[s*.115,.07,-.29],r:.062,r2:.05,bone:'bl'+n},{a:[s*.115,.055,-.29],b:[s*.115,.05,-.22],r:.056,bone:'bp'+n},
       {a:[s*.135,.86,.53],b:[s*.185,1.015,.50],r:.082,r2:.016,bone:'ear'+n})}
   const g=`float w=.022*sin(p.x*31.+p.y*17.)+.018*sin(p.z*27.+p.y*23.);
-   vec3 O=hx(0xdd8b45),K=hx(0x4d4642);
+   vec3 O=hx(${look.o||'0xdd8b45'}),K=hx(${look.k||'0x4d4642'});
    #define PT(d,q) {float e=(d);c=mix(c,q,clamp(.5-e/max(fwidth(e),1e-4),0.,1.));}
    PT(length((p-vec3(.17,.90,.50))*vec3(1.,1.,.9))+w-.185,O)
    PT(length((p-vec3(-.2,.93,.46))*vec3(1.,1.,.9))+w-.16,K)
@@ -27,7 +27,7 @@ export function makeCat(){
    PT(length((p-vec3(-.12,.60,.02))*vec3(1.,1.1,.8))+w-.165,O)
    PT(length(p-vec3(.17,.46,.20))+w-.10,O)
    if(p.z<-.4)PT(.60+w-p.y,K) if(p.z<-.3)PT(.94+w-p.y,O)`;
-  const R=rig(bones,[{c:0xf6f2e8,s:coat,k:.075,g}],.031),{root,B,W}=R;
+  const R=rig(bones,[{c:look.c||0xf6f2e8,s:coat,k:.075,g}],look.h||.031),{root,B,W}=R;
   const H=B.head,h=W.head,eyes=[],F={};
   for(const s of[1,-1]){const e=bit(H,h,B1,0x26241f,s*.1,.775,.722,.034,.05,.02);e.rotation.y=s*.42;eyes.push(e);const gl=new THREE.Mesh(B1,new THREE.MeshBasicMaterial({color:0xffffff}));gl.position.set(.28,.42,.8);gl.scale.set(.26,.2,.3);e.add(gl);
     bit(B['ear'+(s>0?'L':'R')],W['ear'+(s>0?'L':'R')],B1,0xe7a8a0,s*.155,.92,.565,.034,.062,.012,-s*.3);
@@ -114,6 +114,19 @@ export function makePerson(o){
     bend:t=>pz({py:.80,pz:-.12,lean:.62,sp:.5,hp:-.25,lh:[.14,.40,.62],rh:[-.14,.40,.62],lf:[.16,.1,.1],rf:[-.16,.1,-.12]}),
     pour:t=>pz({lean:.12,sp:.1,hp:.3,lh:[.06,1.12,.5],rh:[-.24,1.0,.3]}),
     fist:t=>{const s=Math.sin(t*11);return pz({sp:-.05,lean:.06,hp:-.05,br:.55,mo:.5+.5*s,lh:[.40,2.02+s*.1,.24],rh:[-.3,1.03,.04],lf:[.18,.1,.1],rf:[-.18,.1,-.06]})},
+    photo:t=>pz({py:.98,sp:.08,hp:.05,lh:[.13,2.03,.27],rh:[-.13,2.03,.27],lf:[.15,.1,.08],rf:[-.15,.1,-.08]}),
+    ice:t=>pz({py:1.01,sp:.03,hp:.1+Math.max(0,Math.sin(t*1.6))*.2,mo:Math.max(0,Math.sin(t*1.6))*.6,lh:[.08,1.62+Math.sin(t*1.6)*.05,.34],rh:[-.33,1.0,.1]}),
+    hold:t=>pz({lh:[.14,1.36,.42],rh:[-.14,1.36,.42],hp:.12}),
+    offer:t=>pz({lean:.1,sp:.1,hp:.1,lh:[.12,1.42,.55],rh:[-.3,1.05,.12]}),
+    ladder:t=>pz({py:1.05,sp:-.1,hp:-.45,lh:[.2,2.42+Math.sin(t*2.4)*.05,.3],rh:[-.2,2.40+Math.sin(t*2.4+1)*.05,.3]}),
+    juggle:t=>{const s=Math.max(0,Math.sin(t*4.2));return pz({py:.99,sp:.05,hp:.34,lh:[.45,1.2,.05],rh:[-.45,1.2,.05],lf:[.13,.1+s*.34,.06+s*.3]})},
+    clap:t=>{const s=Math.abs(Math.sin(t*9));return pz({py:1.0+s*.02,hp:-.02,mo:.5,br:-.3,lh:[.05+s*.14,1.42,.40],rh:[-.05-s*.14,1.42,.40]})},
+    cheer:t=>{const s=Math.sin(t*8);return pz({py:1.02+Math.abs(s)*.05,mo:.7,br:-.4,hp:-.12,lh:[.42,2.25+s*.08,.1],rh:[-.42,2.25-s*.08,.1]})},
+    paint:t=>pz({sp:.05,hp:.02,tw:.1,lh:[.02+Math.sin(t*2.2)*.12,1.52+Math.cos(t*1.7)*.1,.52],rh:[-.32,1.2,.28],lf:[.16,.1,.05],rf:[-.16,.1,-.05]}),
+    cook:t=>pz({lean:.06,sp:.1,hp:.3,lh:[.14+Math.cos(t*3)*.08,1.22,.44+Math.sin(t*3)*.07],rh:[-.24,1.08,.38]}),
+    beat:t=>{const s=Math.sin(t*7);return pz({sp:.05,hp:.2,lh:[.16,1.12+Math.max(0,s)*.26,.42],rh:[-.16,1.12+Math.max(0,-s)*.26,.42]})},
+    peek:t=>pz({py:.93,lean:.3,sp:.25,hp:.12,lh:[.2,.82,.34],rh:[-.2,.82,.34],lf:[.15,.1,.05],rf:[-.15,.1,-.05]}),
+    sitrest:t=>pz({py:.72,lean:-.06,sp:.04,hp:.05,lh:[.15,.86,.34],rh:[-.15,.86,.34],lf:[.15,.1,.46],rf:[-.15,.1,.44]}),
     wave:t=>pz({hp:-.06,mo:.2,lh:[.44+Math.sin(t*9)*.1,2.18,.14]})};
   A.update=(dt,v)=>{A.t+=dt;const t=A.t;let T=A.poses[A.pose](t),mv=clamp(v/.5,0,1),run=clamp((v-1.7)/1.2,0,1),rate=9;
     if(mv>.05){const S=lerp(.26,.42,run),duty=lerp(.6,.46,run);A.phase=(A.phase+v*duty/(2*S)*dt)%1;const ph=A.phase*6.283,c=Math.cos(ph);
@@ -144,3 +157,22 @@ export const makeHana=()=>makePerson({w:.94,shirt:0xe0b04c,legs:0x4d5f86,skin:0x
     {c:0x3f2c29,k:.05,h:.027,s:[{a:[0,2.14,-.03],e:[.188,.2,.178],bone:'head'},{a:[0,2.30,-.15],b:[0,2.32,-.16],r:.092,bone:'head'},{a:[.11,2.22,.11],b:[-.02,2.265,.12],r:.05,r2:.05,bone:'head'},{a:[-.12,2.2,.1],b:[-.06,2.25,.12],r:.045,bone:'head'}]}],
   extra:({B,W})=>{const m=new THREE.MeshLambertMaterial({color:0xc4503f});const g=new THREE.Mesh(new THREE.TorusGeometry(.085,.02,8,18),m);g.position.set(0,2.262,-.125).sub(W.head);g.rotation.x=1.0;B.head.add(g);
     const gm=new THREE.MeshLambertMaterial({color:0x5a4038});for(const s of[1,-1]){const r=new THREE.Mesh(new THREE.TorusGeometry(.045,.0065,6,20),gm);r.position.set(s*.07,2.115,.19).sub(W.head);B.head.add(r)}}});
+
+// ------------------------------------------------ the rest of the town
+const H=(...s)=>s.map(o=>({...o,bone:o.bone||'head'}));
+const hairShort=(c)=>({c,k:.05,h:.027,s:H({a:[0,2.15,-.035],e:[.186,.19,.175]},{a:[.1,2.22,.1],b:[-.06,2.255,.115],r:.05})});
+const hairLong=(c)=>({c,k:.06,h:.028,s:H({a:[0,2.14,-.035],e:[.19,.2,.18]},{a:[.1,2.23,.1],b:[-.08,2.25,.11],r:.05},{a:[0,2.05,-.13],b:[0,1.74,-.15],r:.13,r2:.1})});
+const apron=(c,w=1)=>({c,k:.07,s:[{a:[.08*w,1.44,.09*w],b:[-.08*w,1.44,.09*w],r:.12*w,bone:'chest'},{a:[.1*w,1.14,.08*w],b:[-.1*w,1.14,.08*w],r:.135*w,bone:'pelvis'},{a:[.1*w,1.3,.085*w],b:[-.1*w,1.3,.085*w],r:.128*w,bone:'spine'}]});
+const cook=(c)=>({c,k:.04,h:.028,s:H({a:[0,2.30,-.01],b:[0,2.31,-.01],r:.165},{a:[.05,2.42,-.02],b:[-.05,2.42,-.02],r:.15})});
+const specs=(B,W,c=0x5a4038)=>{const m=new THREE.MeshLambertMaterial({color:c});for(const s of[1,-1]){const r=new THREE.Mesh(new THREE.TorusGeometry(.045,.0065,6,20),m);r.position.set(s*.07,2.115,.19).sub(W.head);B.head.add(r)}};
+export const people={
+  mori:()=>makePerson({w:1.04,shirt:0xf1eee4,legs:0x54688c,skin:0xe2b18e,shoes:0x6f8397,brow:0x8a857c,flare:.12,crop:.3,parts:[hairShort(0x9a958c),{c:0x3f7fc0,k:.05,h:.027,s:H({a:[0,2.20,-.05],e:[.196,.155,.18]},{a:[0,2.12,-.17],b:[0,2.0,-.2],r:.07,r2:.03})},apron(0x3f7fc0,1.05)]}),
+  ken:()=>{const a=makePerson({w:.96,shirt:0xf0c23f,legs:0x4a6d8f,skin:0xe6b793,shoes:0xe8e4da,brow:0x3a2c26,crop:.62,flare:.1,shirtG:'if(abs(p.y-1.42)<.07)c=hx(0xf4efe2);',parts:[hairShort(0x3a2b27),{c:0xe6b793,k:.04,h:.034,s:[1,-1].map(s=>({a:[s*.12,.5,0],b:[s*.12,.18,0],r:.068,r2:.055,bone:s>0?'llL':'llR'}))}]});a.root.scale.setScalar(.78);return a},
+  emma:()=>makePerson({w:.95,shirt:0x6fa58c,legs:0xd9cdb2,skin:0xf0c9ae,shoes:0x9b5a3c,brow:0xa8623a,flare:.1,crop:.28,parts:[hairLong(0xc4713c),{c:0xd9693f,k:.06,s:[{a:[.07,1.62,-.2],b:[-.07,1.62,-.2],r:.12,bone:'chest'},{a:[.08,1.38,-.21],b:[-.08,1.38,-.21],r:.14,bone:'chest'}]}],
+    extra:({B,W})=>{const g=new Bag();g.add(box(.2,.13,.07,.02),0x3a3d42,0,0,0);g.add(cyl(.045,.05,.06,14),0x24272b,0,0,.05,Math.PI/2);const m=g.mesh();m.position.set(0,1.38,.24).sub(W.chest);B.chest.add(m);B.cam=m}}),
+  lin:()=>makePerson({w:1.14,shirt:0xf3f0e6,legs:0x4c5157,skin:0xdba883,shoes:0x34373b,brow:0x33292a,parts:[hairShort(0x33292a),cook(0xf6f3ea),apron(0xb5402f,1.16),{c:0xb5402f,k:.05,h:.03,s:[{a:[.07,1.82,.03],b:[-.07,1.82,.03],r:.075,bone:'neck'}]}]}),
+  aoi:()=>makePerson({w:.94,shirt:0xc9432f,legs:0x2f4468,skin:0xe4b791,shoes:0xe9e4d6,brow:0x2f2524,shirtG:'if(abs(p.x)<.035&&p.z>0.)c=hx(0xf3ecd8);if(p.y<1.12&&abs(p.x)<.3)c=hx(0xf3ecd8);',parts:[hairLong(0x2f2524),{c:0xf4f0e4,k:.03,h:.026,s:H({a:[.15,2.2,.0],b:[.05,2.215,.155],r:.03},{a:[-.15,2.2,.0],b:[-.05,2.215,.155],r:.03},{a:[.05,2.215,.155],b:[-.05,2.215,.155],r:.03})}]}),
+  taku:()=>{const a=makePerson({w:.94,shirt:0x2f8a5b,legs:0xe8b93a,skin:0xdfae88,shoes:0x33373b,brow:0x2f2524,flare:.12,crop:.3,shirtG:'if(abs(p.x)<.03&&p.z>0.)c=hx(0xe8b93a);',parts:[hairShort(0x2f2524)]});a.root.scale.setScalar(.84);return a},
+  kato:()=>makePerson({w:1.1,shirt:0xece6d6,legs:0x5c4a3d,skin:0xdba987,shoes:0x3d342e,brow:0x57493f,parts:[hairShort(0x57493f),{c:0xf3efe4,k:.04,h:.028,s:H({a:[0,2.29,-.01],e:[.185,.085,.18]})},apron(0x7a4e34,1.1)],extra:({B,W})=>specs(B,W)}),
+  sora:()=>makePerson({w:.95,shirt:0x3d5784,legs:0x8e8576,skin:0xe9c0a0,shoes:0x6a4536,brow:0x3b2f2c,flare:.11,crop:.28,shirtG:'if(length(p.xy-vec2(.09,1.25))<.05)c=hx(0xe0b23e);if(length(p.xy-vec2(-.07,1.36))<.035)c=hx(0xd45b45);',parts:[hairLong(0x4a3630),{c:0xb5402f,k:.04,h:.028,s:H({a:[.03,2.32,-.03],e:[.215,.075,.2]},{a:[.05,2.38,-.03],b:[.05,2.42,-.03],r:.018})}]}),
+  oka:()=>makePerson({w:1.02,shirt:0x7d8f6a,legs:0x77706a,skin:0xdcab88,shoes:0x4a4038,brow:0xe6e2d8,parts:[{c:0xe9e5db,k:.05,h:.027,s:H({a:[0,2.13,-.06],e:[.182,.17,.155]},{a:[.0,2.02,.19],b:[.0,1.9,.17],r:.055,r2:.035})}],extra:({B,W})=>specs(B,W,0x8a8378)})};

@@ -12,21 +12,24 @@ const col=new THREE.Color();
 export const shade=(hex,k)=>{const c=new THREE.Color(hex);c.r*=k;c.g*=k;c.b*=k;return c};
 
 export const flat=new THREE.MeshLambertMaterial({vertexColors:true});
+export const fadeMat=()=>new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
 export const flat2=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
 
 // Bag: collects many shapes into one mesh, so the whole town costs a few draw calls.
 export class Bag{
-  constructor(){this.p=[];this.n=[];this.c=[]}
+  constructor(){this.p=[];this.n=[];this.c=[];this.f=null}
+  // at(): draw fn's shapes in a moved and turned local space
+  at(x,y,z,ry,fn,rx=0,s=1){const o=this.f,m=new THREE.Matrix4().compose(V(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,0,'YXZ')),V(s,s,s));this.f=o?o.clone().multiply(m):m;fn(this);this.f=o;return this}
   add(g,color,x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx){
     const m=new THREE.Matrix4().compose(V(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz,'YXZ')),V(sx,sy,sz));
     return this.addM(g,color,m)}
-  addM(g,color,m){
+  addM(g,color,m){if(this.f)m=this.f.clone().multiply(m);
     g=g.index?g.toNonIndexed():g;const p=g.attributes.position,n=g.attributes.normal,nm=new THREE.Matrix3().getNormalMatrix(m),v=V(0,0,0);
     col.set(color);
     for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m);this.p.push(v.x,v.y,v.z);
       v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize();this.n.push(v.x,v.y,v.z);this.c.push(col.r,col.g,col.b)}
     return this}
-  tri(a,b,c,color){const n=b.clone().sub(a).cross(c.clone().sub(a)).normalize();col.set(color);
+  tri(a,b,c,color){if(this.f){a=a.clone().applyMatrix4(this.f);b=b.clone().applyMatrix4(this.f);c=c.clone().applyMatrix4(this.f)}const n=b.clone().sub(a).cross(c.clone().sub(a)).normalize();col.set(color);
     for(const v of[a,b,c]){this.p.push(v.x,v.y,v.z);this.n.push(n.x,n.y,n.z);this.c.push(col.r,col.g,col.b)}}
   mesh(mat=flat,cast=true,recv=true){const g=new THREE.BufferGeometry();
     g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(this.n,3));g.setAttribute('color',new THREE.Float32BufferAttribute(this.c,3));
@@ -125,3 +128,14 @@ export function limb(root,up,lo,end,l1,l2,target,pole,flip,endQ){
   const Q=(v,o)=>{const Y=v.clone().negate(),x=X.clone().addScaledVector(Y,-X.dot(Y)).normalize();return o.setFromRotationMatrix(mt.makeBasis(x,Y,x.clone().cross(Y)))};
   Q(v1,q1);Q(v2,q2);up.quaternion.copy(q1);lo.quaternion.copy(q1).invert().multiply(q2);
   if(end){end.quaternion.copy(q2).invert().multiply(pq);if(endQ)end.quaternion.multiply(endQ)}}
+
+// Big uneven paving slabs over a rectangle (local space, so it can lie on a slope).
+export function pave(g,x0,x1,z0,z1,col,o={}){const q=o.gap||.035,lo=o.lo||.95,hi=o.hi||1.35,wl=o.wl||1.1,wh=o.wh||2.1,alt=o.alt||[col];let z=z0;
+  while(z<z1-.05){const d=Math.min(rnd(lo,hi),z1-z);let x=x0-rnd(0,.6);while(x<x1){const w=Math.min(rnd(wl,wh),x1-x),a=Math.max(x,x0);if(x+w-a>.12){const e=()=>rnd(0,o.e??.05);
+    g.add(poly([[a+q+e(),z+q+e()],[x+w-q-e(),z+q+e()],[x+w-q-e(),z+d-q-e()],[a+q+e(),z+d-q-e()]],.05,.022),shade(rnd()<.2?alt[rnd(alt.length)|0]:col,rnd(.965,1.03)),0,-.05,0)}x+=w}z+=d}}
+// Rough stone wall facing +z, built from stacked blocks, in local space.
+export function wallStones(b,w,h,c=0x969287,t=.4){let y=0;while(y<h-.04){const hh=Math.min(rnd(.32,.48),h-y);let x=-w/2;while(x<w/2-.03){const ww=Math.min(rnd(.42,.88),w/2-x);b.add(box(ww-.03,hh-.03,t,.06,.022),shade(c,rnd(.88,1.08)),x+ww/2,y+hh/2,-t/2+.08);x+=ww}y+=hh}b.add(box(w,h,t*.6,.01),shade(c,.7),0,h/2,-t/2)}
+export function label(txt,w,h,bg,fg,o={}){const px=o.px||128,c=document.createElement('canvas');c.height=px;c.width=Math.round(px*w/h);const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,c.width,px);if(o.line){x.strokeStyle=o.line;x.lineWidth=px*.05;x.strokeRect(px*.05,px*.05,c.width-px*.1,px*.9)}
+  x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';const L=o.vert?[...txt]:txt.split('\n');const fs=o.vert?Math.min(c.width*.72,px*.92/L.length):Math.min(px*(L.length>1?.38:.66),1e3);x.font=`700 ${fs}px "Zen Maru Gothic","Andika",sans-serif`;
+  if(o.vert)L.forEach((ch,i)=>x.fillText(ch,c.width/2,px*(.04+.92*(i+.5)/L.length)));else L.forEach((l,i)=>x.fillText(l,c.width/2,px*((i+.5)/L.length*.88+.08),c.width*.9));
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshLambertMaterial({map:t}))}

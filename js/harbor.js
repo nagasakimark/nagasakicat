@@ -1,15 +1,14 @@
 // A small corner of a Nagasaki harbour: stone quay, café, hillside steps, moored boat.
 import * as THREE from 'three';
-import {V,Bag,box,cyl,ball,disc,lathe,tube,poly,blob,leaf,bush,tuft,rnd,shade,flat,flat2,soft} from './kit.js';
+import {V,Bag,pave,box,cyl,ball,disc,lathe,tube,poly,blob,leaf,bush,tuft,rnd,shade,flat,flat2,fadeMat,soft} from './kit.js';
+import {solids,solid} from './world.js';
 const C={stone:0xadaba3,stoneD:0x8c8979,quay:0xbdb9ae,wood:0x8d6b4c,woodD:0x6d5340,plaster:0xcfc7b2,tile:0x5d6a75,indigo:0x3d5784,white:0xdcd8cc,sea:0x7396b8,leaf:[0x3f6a49,0x5f8f55],ivy:[0x486f3f,0x6b8f4c],red:0xc24a3a,blue:0x3f73b5,yellow:0xe0b23e,mint:0x9cbba8,iron:0x4b4f54};
-export const solids=[];               // {x0,x1,z0,z1,h} things to bump into or jump on
-const solid=(x,z,w,d,h,o={})=>{const s={x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,h,...o};solids.push(s);return s};
 export const QZ=4.6,QX=10.4;          // quay edges
 function label(txt,w,h,bg,fg,font,px=128){const c=document.createElement('canvas');c.width=px*w/h;c.height=px;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,c.width,px);x.fillStyle=fg;x.font=font;x.textAlign='center';x.textBaseline='middle';x.fillText(txt,c.width/2,px*.54);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshLambertMaterial({map:t}))}
 
 const lerpN=(a,b,t)=>a+(b-a)*t;
-export function buildTown(scene){
-  const b=new Bag(),g=new Bag(),f=new Bag();   // casters, ground, foliage
+export function buildHarbor(world){const scene=new THREE.Group();world.add(scene);
+  let b=new Bag(),f=new Bag();const g=new Bag(),b0=b,f0=f,bb=new Bag(),bf=new Bag();   // casters, ground, foliage
   const softs=(...a)=>scene.add(soft(...a));
   // ---- ground: big uneven slabs with grass in the gaps
   g.add(new THREE.PlaneGeometry(40,18).rotateX(-Math.PI/2),0x9b998f,-9.6,-.035,-4.4);
@@ -24,6 +23,7 @@ export function buildTown(scene){
   // bollards
   for(const[x,zz]of[[-3.4,4.2],[7.9,4.15],[9.95,-1.5]]){b.add(lathe([[0,.52],[.2,.5],[.235,.42],[.14,.32],[.15,.06],[.24,0]]),0x575c60,x,.04,zz);solid(x,zz,.42,.42,.5);softs(x,zz,.95,.95,.06)}
   // ---- café (left back)
+  b=bb;f=bf;const front=new THREE.Group();scene.add(front);
   const wall=(x0,x1,zf,h,c,pl)=>{const w=x1-x0;b.add(box(w,h,.4,.01),c,(x0+x1)/2,h/2,zf-.2);for(let y=pl;y<h;y+=pl)b.add(box(w+.02,.05,.06,.012),shade(c,.88),(x0+x1)/2,y,zf);solid((x0+x1)/2,zf-1.5,w,3,9)};
   wall(-6.8,.6,-5.3,7,C.wood,.3);
   b.add(box(7.4,.34,.5,.04),C.stoneD,-3.1,.12,-5.2);
@@ -34,15 +34,16 @@ export function buildTown(scene){
   b.add(tube([[-3.5,2.52,-4.98],[-1.5,2.52,-4.98]],.025,2,6),0xb59a6a);
   const noren=[];for(let i=0;i<4;i++){const q=new Bag(),w=.45,n=6;for(let r=0;r<n;r++)for(let k=0;k<3;k++){const P=(u,v)=>V((u-.5)*w,-v*.8,Math.sin(u*5+i)*.03*v);q.tri(P(k/3,r/n),P(k/3,(r+1)/n),P((k+1)/3,(r+1)/n),C.indigo);q.tri(P(k/3,r/n),P((k+1)/3,(r+1)/n),P((k+1)/3,r/n),C.indigo)}
     if(i==1||i==2)q.add(poly(i==1?[[.02,.2],[.225,.14],[.225,.62],[.1,.6],[.02,.42]]:[[-.225,.14],[-.02,.2],[-.02,.42],[-.1,.6],[-.225,.62]]).rotateX(Math.PI/2),0xd9d5c8,0,0,.045);
-    const m=q.mesh(flat2);m.position.set(-3.2+i*.47,2.5,-4.96);scene.add(m);noren.push(m)}
+    const m=q.mesh(flat2);m.position.set(-3.2+i*.47,2.5,-4.96);front.add(m);noren.push(m)}
   // tiled awning
   b.add(box(7.7,.1,1.3,.02),C.woodD,-3.1,3.12,-4.75,.32);for(let x=-6.85;x<.75;x+=.3){b.add(cyl(.085,.085,1.36,8),shade(C.tile,rnd(.94,1.08)),x,3.2,-4.74,Math.PI/2+.32);b.add(ball(.092,8,6),shade(C.tile,1.12),x,2.98,-4.09)}
-  const s1=label('CAFE',1.5,.52,'#3a2f28','#e9dfc6','700 92px Andika,sans-serif');s1.position.set(-5.2,2.68,-4.98);s1.rotation.x=0;b.add(box(1.62,.62,.08,.02),C.woodD,-5.2,2.68,-5.04);scene.add(s1);
+  const s1=label('CAFE',1.5,.52,'#3a2f28','#e9dfc6','700 92px Andika,sans-serif');s1.position.set(-5.2,2.68,-4.98);s1.rotation.x=0;b.add(box(1.62,.62,.08,.02),C.woodD,-5.2,2.68,-5.04);front.add(s1);
   // paper lantern
   b.add(lathe([[0,.32],[.1,.3],[.2,.2],[.23,0],[.2,-.2],[.1,-.3],[0,-.32]]),0xc8513f,-1.2,2.1,-4.86);b.add(cyl(.11,.11,.05,14),0x3a332f,-1.2,2.42,-4.86);b.add(cyl(.11,.11,.05,14),0x3a332f,-1.2,1.78,-4.86);
   // ---- alley with fence and hydrangea
-  for(let i=0;i<5;i++)b.add(box(.3,1.75,.07,.02,.01),shade(C.wood,rnd(.92,1.08)),.78+i*.33,.87,-5.75);b.add(box(1.8,.09,.12,.02),C.woodD,1.4,1.35,-5.68);solid(1.5,-6.3,2,1.2,9);
-  b.add(box(6,7,.4,.01),0x6f7f70,1.4,3.4,-9.4);
+  for(const x of[.68,2.32])b.add(box(.16,2.1,.16,.03),C.woodD,x,1.05,-5.5);b.add(box(1.9,.14,.2,.03),C.woodD,1.5,2.1,-5.5);
+  const doors=[-1,1].map(k=>{const q=new Bag();for(let i=0;i<3;i++)q.add(box(.24,1.55,.06,.02,.008),shade(C.wood,rnd(.92,1.08)),-k*(.13+i*.25),.95,0);for(const y of[.5,1.4])q.add(box(.76,.09,.1,.02),C.woodD,-k*.39,y,-.03);if(k>0){q.add(box(.13,.16,.07,.02),C.yellow,-.7,.95,.06);q.add(new THREE.TorusGeometry(.05,.014,6,12,Math.PI),C.iron,-.7,1.03,.06)}const m=q.mesh();m.position.set(1.5+k*.76,.0,-5.5);scene.add(m);return m});
+  const gateS=solid(1.5,-5.5,1.6,.25,9);
   // ---- clapboard house (right back), like the old hillside houses of Minamiyamate
   wall(2.4,9.4,-5.3,7,C.mint,.24);b.add(box(7.05,.36,.5,.04),0x9b5a48,5.9,.13,-5.2);
   for(const x of[2.42,9.38])b.add(box(.2,7,.12,.02),C.white,x,3.4,-5.24);
@@ -50,6 +51,7 @@ export function buildTown(scene){
     b.add(box(1.2,.24,.3,.03),0x9c6347,x,.9,-4.98);for(let i=0;i<34;i++)leaf(f,V(x+rnd(-.55,.55),1.02+rnd(.02,.16),-4.98+rnd(-.12,.14)),V(rnd(-1,1),1,rnd(0,1)),.13,shade(C.ivy[i%2],1));for(let i=0;i<9;i++)f.add(ball(.05,7,5),[0xd4564a,0xe8dcc6][i%2],x+rnd(-.5,.5),1.2+rnd(.05),-4.92+rnd(-.08,.12))}
   b.add(box(1.15,2.3,.16,.03),C.white,5.9,1.3,-5.26);b.add(box(.9,2.1,.08,.02),0x8a4a40,5.9,1.24,-5.17);for(const y of[.75,1.7])b.add(box(.6,.7,.04,.02),0x79403a,5.9,y,-5.12);b.add(ball(.045,8,6),C.yellow,6.22,1.2,-5.08);b.add(box(1.5,.2,.6,.04),C.stone,5.9,.1,-4.95);solid(5.9,-4.95,1.5,.6,.2);
   b.add(cyl(.05,.05,6.5,10),0x7f9a8b,9.05,3.3,-5.14);
+  b=b0;f=f0;
   // ---- left: retaining wall, terrace and steps going up the hill
   const stones=(x,z0,z1,h)=>{let y=.0;while(y<h){const hh=Math.min(rnd(.34,.5),h-y+.05);let zz=z0;while(zz<z1){const w=Math.min(rnd(.45,.9),z1-zz+.02);b.add(box(.4,hh-.03,w-.03,.06,.025),shade(0x969080,rnd(.88,1.08)),x-.1,y+hh/2,zz+w/2);zz+=w}y+=hh}b.add(box(.3,h,z1-z0,.01),0x6c695c,x-.2,h/2,(z0+z1)/2)};
   const stonesF=(x0,x1,z,h)=>{let y=0;while(y<h){const hh=Math.min(rnd(.34,.5),h-y+.05);let x=x0;while(x<x1){const w=Math.min(rnd(.45,.9),x1-x+.02);b.add(box(w-.03,hh-.03,.4,.06,.025),shade(0x969287,rnd(.88,1.08)),x+w/2,y+hh/2,z-.12);x+=w}y+=hh}b.add(box(x1-x0,h,.3,.01),0x6f6d64,(x0+x1)/2,h/2,z-.22)};
@@ -59,17 +61,17 @@ export function buildTown(scene){
   fringe(-9.35,-8,-9.35,-.38,2.15);fringe(-15,-.38,-9.35,-.38,2.15);fringe(-9.35,2.95,-9.35,4.5,1.75);fringe(-15,4.55,-9.35,4.55,1.75);fringe(-15,2.92,-9.4,2.92,1.75);
   bush(f,-10.7,2.6,-1.35,.9,.75,.8,C.leaf,190,.22);bush(f,-12.1,2.55,-2.2,.8,.65,.8,[0x4d7550,0x6f9a62],170,.22);bush(f,-10.6,2.7,-4.4,1.0,.95,1.2,C.leaf,260,.22);bush(f,-11,2.05,3.8,.75,.5,.55,[0x4d7550,0x6f9a62],150,.2);bush(f,-12.6,2.1,3.7,.8,.6,.6,C.leaf,170,.2);
   for(let i=0;i<40;i++)tuft(f,rnd(-13,-9.7),2.13,rnd(-7,-.6),rnd(.15,.3),6,shade(GR,.88));
-  for(let i=0;i<9;i++){b.add(box(.62,.28,3.2,.045,.01),shade(C.stone,1+((i%2)*.03)),-9.6-i*.52,.1+i*.24,1.3);solid(-9.62-i*.52-1,1.3,2.5,3.2,.24*(i+1))}
+  for(let i=0;i<9;i++){b.add(box(.62,.28,3.2,.045,.01),shade(C.stone,1+((i%2)*.03)),-9.6-i*.52,.1+i*.24,1.3);solid(-9.62-i*.52-1,1.3,2.5,3.2,.24*(i+1),{step:1})}
   solid(-13.6,1.3,1.6,3.4,9);
   b.add(tube([[-9.3,1.05,2.75],[-13.6,3.0,2.75]],.035,2,8),0x5a6166);for(const i of[0,2.1,4.2])b.add(cyl(.03,.03,.95,8),0x5a6166,-9.35-i,.6+i*.46,2.75);
   for(let i=0;i<330;i++){const zz=rnd(-7.6,-.4),d=Math.max(0,.55+.5*Math.sin(zz*1.9)+.35*Math.sin(zz*4.1)),y=2.2-rnd()*rnd()*d*2.2;leaf(f,V(-9.28+rnd(.05),y,zz),V(1,.5,rnd(-.5,.5)),rnd(.15,.23),shade(C.ivy[rnd()<.4?1:0],rnd(.93,1.07)),Math.PI+rnd(-.9,.9))}
   // ---- hydrangeas (Nagasaki's city flower)
   const hyd=(x,z,r,h,cols)=>{bush(f,x,h*.72,z,r,h*.78,r*.86,C.leaf,Math.round(230*r),.21);for(let i=0;i<Math.round(13*r+3);i++){const u=rnd(.05,.95),t=rnd(6.28),s=Math.sqrt(1-u*u),n=V(Math.cos(t)*s,u,Math.sin(t)*s),p=V(x+n.x*r*1.0,h*.72+n.y*h*.8,z+n.z*r*.88),c=cols[i%cols.length];
       f.add(ball(.13,9,7),shade(c,.86),p.x,p.y,p.z);for(let k=0;k<16;k++){const m=V(rnd(-1,1),rnd(-.4,1),rnd(-1,1)).normalize();leaf(f,p.clone().addScaledVector(m,.115),m,.075,shade(c,rnd(.96,1.14)))}}softs(x,z,r*2.9,r*2.6);solid(x,z,r*1.5,r*1.35,h*1.1)};
-  hyd(-8.35,-3.9,.95,1.05,[0x7f93d0,0x9aa9dd]);hyd(-8.65,-2.3,.62,.72,[0xb48cc6,0xc7a3d3]);hyd(1.5,-4.95,.72,.9,[0x7f93d0,0xb48cc6]);
+  hyd(-8.35,-3.9,.95,1.05,[0x7f93d0,0x9aa9dd]);hyd(-8.65,-2.3,.62,.72,[0xb48cc6,0xc7a3d3])
   // potted plants
   const pot=(x,z,r,h,c,k)=>{b.add(lathe([[0,0],[r*.72,0],[r,h],[r*1.1,h],[r*1.1,h*1.12],[r*.9,h*1.12],[r*.85,h*.95],[0,h*.95]]),c,x,0,z);if(k)bush(f,x,h+r*k,z,r*1.15,r*k*1.15,r*1.15,C.leaf,70,.16);softs(x,z,r*3.2,r*3.2);solid(x,z,r*1.9,r*1.9,h*1.1)};
-  pot(-6.55,-4.6,.26,.42,0xb5654a,1.2);pot(-7.1,-4.35,.19,.3,0x6f84a8,1);pot(-.95,-4.72,.22,.36,0x6f84a8,1.7);pot(3.0,-4.75,.28,.46,0xb5654a,1.6);pot(8.95,-4.65,.3,.4,0xcfc7b2,1.3);
+  pot(-6.55,-4.6,.26,.42,0xb5654a,1.2);pot(-7.1,-4.35,.19,.3,0x6f84a8,1);pot(-.95,-4.72,.22,.36,0x6f84a8,1.7);pot(3.05,-4.72,.28,.46,0xb5654a,1.6);pot(8.95,-4.65,.3,.4,0xcfc7b2,1.3);
   // ---- Hana's table with chair, and the drinks bench
   const T={x:-3.6,z:-2.5};b.add(cyl(.86,.83,.07,30),0xb58a5e,T.x,.86,T.z);b.add(cyl(.05,.05,.8,10),C.iron,T.x,.44,T.z);b.add(lathe([[0,.1],[.12,.09],[.4,.03],[.42,0]]),C.iron,T.x,.03,T.z);solid(T.x,T.z,1.4,1.4,.9,{table:1});softs(T.x,T.z,2.3,2.3);
   const chair=(x,z,ry)=>{const m=new Bag();m.add(box(.52,.06,.5,.02),C.wood,0,.56,0);for(const[i,k]of[[-1,-1],[1,-1],[-1,1],[1,1]])m.add(box(.055,.56,.055,.012),C.woodD,i*.21,.28,k*.2);for(const i of[-1,1])m.add(box(.055,.7,.055,.012),C.woodD,i*.22,.9,-.23,-.1);for(const y of[.86,1.04,1.2])m.add(box(.46,.08,.04,.012),C.wood,0,y,-.24-(y-.8)*.1);const o=m.mesh();o.position.set(x,0,z);o.rotation.y=ry;scene.add(o);softs(x,z,.95,.95)};
@@ -98,14 +100,15 @@ export function buildTown(scene){
     else{b.add(poly([[0,-.3],[.1,-.14],[.095,.1],[.03,.26],[.1,.38],[-.1,.38],[-.03,.26],[-.095,.1],[-.1,-.14]],.03,.01).rotateX(Math.PI/2),c,x,1.15,RK.z,0,0,rz)}}
   solid(RK.x,RK.z,2.5,.6,1.5);softs(RK.x,RK.z,3.2,1.5);
   const brl=(x,zz,c)=>{b.add(lathe([[0,0],[.29,0],[.36,.3],[.36,.52],[.3,.8],[0,.8]],16),c,x,0,zz);for(const y of[.14,.41,.68])b.add(cyl(.0+[.335,.375,.335][[.14,.41,.68].indexOf(y)],[.335,.375,.335][[.14,.41,.68].indexOf(y)],.055,18,false),0x7d7a72,x,y,zz);b.add(cyl(.26,.26,.02,16),shade(c,.8),x,.805,zz);softs(x,zz,1.15,1.15);solid(x,zz,.62,.62,.8)};
-  brl(9.0,-4.0,0x8a6547);brl(2.0,-4.15,0x8a6547);
+  brl(9.0,-4.0,0x8a6547);
   g.add(box(.95,.03,.5,.01),0x74736c,-1.4,.0,1.9,0,.03);for(let i=0;i<7;i++)g.add(box(.055,.02,.4,.004),0x4f5150,-1.79+i*.13,.016,1.9,0,.03);
   // street lamp
   b.add(cyl(.07,.1,5.6,12),0x5b625f,-.4,2.8,-4.55);solid(-.4,-4.55,.24,.24,9);softs(-.4,-4.55,.7,.7);
   // grass in the gaps
   for(let i=0;i<50;i++){const x=rnd(-9,9.3),zz=[-5.0,-4.95,rnd(-4.6,3.6)][i%3],q=rnd(.16,.34);if(i%3<2||!solids.some(s=>x>s.x0-.3&&x<s.x1+.3&&zz>s.z0-.3&&zz<s.z1+.3))tuft(f,x,0,zz,q,7)}for(let i=0;i<26;i++)tuft(f,-9.05,0,rnd(-7,-.5),rnd(.2,.4),7);for(let i=0;i<8;i++)tuft(f,-9.6-i*.52,.25+i*.24,-.2+rnd(.15),.25,6);
   for(let i=0;i<22;i++){const x=rnd(-8.6,9),zz=rnd(-4.8,3.6);g.add(poly(blob(rnd(.03,.06),7,.2)),shade(0x8fa565,rnd(.9,1.1)),x,.012,zz)}
-  scene.add(b.mesh(),g.mesh(flat,false,true),f.mesh(flat2,true,false));
+  g.add(new THREE.PlaneGeometry(1.8,5).rotateX(-Math.PI/2),0x9b998f,1.5,-.034,-7.4);pave(g,.62,2.4,-9.4,-5.2,C.stone);
+  const cutM=fadeMat();front.add(bb.mesh(cutM),bf.mesh(cutM));scene.add(b.mesh(),g.mesh(flat,false,true),f.mesh(flat2,true,false));
   // ---- sea
   const sea=new THREE.Mesh(new THREE.PlaneGeometry(90,70).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({color:C.sea}));sea.position.set(10,-1.25,0);sea.receiveShadow=true;scene.add(sea);
   const waves=[];for(let i=0;i<34;i++){const w=new THREE.Mesh(poly([[-.8,0],[-.3,-.05],[.3,-.05],[.8,0],[.3,.035],[-.3,.035]]),new THREE.MeshBasicMaterial({color:0xa9c3d8,transparent:true}));const side=i%3==0;w.position.set(side?rnd(QX+1,QX+11):rnd(-13,QX+8),-1.235,side?rnd(-9,3):rnd(QZ+.8,QZ+6.5));w.userData={x:w.position.x,p:rnd(6.28),s:rnd(.5,1.2)};scene.add(w);waves.push(w)}
@@ -123,7 +126,9 @@ export function buildTown(scene){
   const boatS={x0:5.3-2.1,x1:5.3+1.7,z0:QZ+.42,z1:QZ+2.2,h:-.84,boat:1};solids.push(boatS);solids.push({x0:3.3,x1:3.9,z0:QZ+.75,z1:QZ+1.9,h:.17,boat:2});
   const rope=new THREE.Mesh(tube([[7.9,.36,4.15],[7.3,-.1,4.95],[7.0,-.55,5.85]],.026,16,6),new THREE.MeshLambertMaterial({color:0xcbbf9c}));scene.add(rope);
   const wake=soft(5.3,QZ+1.35,6,3,-1.23);scene.add(wake);
-  return{boat,boatS,flag,waves,noren,drum,D,T,BN,U,F,boxes,rope,wake,
+  // a basket where three kittens live
+  {const k=new Bag();k.add(lathe([[0,.02],[.44,.02],[.56,.3],[.6,.32],[.6,.36],[.5,.34],[.4,.08],[0,.08]],22),0xb98d58);for(const y of[.1,.18,.26])k.add(new THREE.TorusGeometry(.47+y*.3,.018,5,26).rotateX(Math.PI/2),0x99713f,0,y,0);k.add(poly(blob(.42,18,.06),.05,.02),0xd98d86,0,.09,0);const m=k.mesh();m.position.set(.35,.12,-.28);boat.add(m)}
+  return{group:scene,cut:{group:front,mat:cutM},doors,gateS,boat,boatS,flag,waves,noren,drum,D,T,BN,U,F,boxes,rope,wake,
     update(t){noren.forEach((n,i)=>n.rotation.x=Math.sin(t*1.1+i*.5)*.06);waves.forEach(w=>{const u=w.userData;w.position.x=u.x+Math.sin(t*.25*u.s+u.p)*.5;w.scale.x=.75+.35*Math.sin(t*.8*u.s+u.p);w.material.opacity=.5+.4*Math.sin(t*.6*u.s+u.p)});flag.rotation.y=.35+Math.sin(t*2.1)*.16}}
 }
 // ---- loose props
