@@ -8,7 +8,7 @@ export function buildChina(world){
   const G=new THREE.Group();world.add(G);const b=new Bag(),g=new Bag(),f=new Bag(),cut=new Bag();const cutG=new THREE.Group();G.add(cutG);
   const softs=(x,z,w,d)=>G.add(soft(x,z,w,d,.014));
   // ---- tram street (south), then the paved crossroads
-  g.add(new THREE.PlaneGeometry(44,40).rotateX(-Math.PI/2),0x97948b,60,-.037,-27);g.add(box(44,.02,2.9,.004),P.asphalt,60,-.03,-11.6);tracks(g,38,82,-11.6);
+  g.add(new THREE.PlaneGeometry(44,32.7).rotateX(-Math.PI/2),0x97948b,60,-.037,-23.35);g.add(box(44,.02,2.9,.004),P.asphalt,60,-.03,-11.6);tracks(g,38,82,-11.6);
   tramStop(g,b,G,46.4,54.6,-9.7,'新地中華街','31');pave(g,40,80,-14.6,-12.9,P.stone);pave(g,40,80,-10.35,-9.0,P.stone);
   pave(g,57.6,62.4,-39.6,-14.6,0xb0a79c,{lo:.7,hi:.8,wl:1.1,wh:1.3,e:.015,alt:[0xb79f8f,0xa8a196]});pave(g,40,57.6,-28.4,-23.6,0xb0a79c,{lo:.7,hi:.8,wl:1.1,wh:1.3,e:.015,alt:[0xb79f8f,0xa8a196]});pave(g,62.4,80,-28.4,-23.6,0xb0a79c,{lo:.7,hi:.8,wl:1.1,wh:1.3,e:.015,alt:[0xb79f8f,0xa8a196]});
   pave(g,62.4,80,-23.6,-14.6,P.stone,{alt:[0xb5aca0]});
@@ -63,7 +63,7 @@ export function buildChina(world){
   // ladder for Aoi
   const lad=new Bag();for(const s of[-1,1])lad.add(box(.07,1.7,.07,.012),0xc9a06a,s*.3,.83,-.18,-.2),lad.add(box(.07,1.7,.07,.012),0xb18a55,s*.3,.83,.2,.2);for(let i=0;i<4;i++)lad.add(box(.6,.05,.13,.012),0xc9a06a,0,.25+i*.36,-.30+i*.07+.0);lad.add(box(.6,.06,.3,.015),0xc9a06a,0,1.02,0);const ladder=lad.mesh();ladder.position.set(60.4,0,-30.3);G.add(ladder);solid(60.4,-30.3,.7,.8,1.6);softs(60.4,-30.3,1.4,1.5);
   // ---- Shinchi Bridge over the Douza River
-  g.add(new THREE.PlaneGeometry(44,5.4).rotateX(-Math.PI/2),0x6d8c8c,60,-1.6,-42.3);b.add(box(4.6,.4,5.6,.04),0xb5b0a4,60,-.2,-42.2);pave(g,57.8,62.2,-45,-39.5,0xb0a79c,{e:.02});
+  g.add(new THREE.PlaneGeometry(44,5.4).rotateX(-Math.PI/2),0x6d8c8c,60,-1.6,-42.3);b.add(box(4.6,.4,5.6,.04),0xb5b0a4,60,-.25,-42.2);b.at(60,-1.6,-44.75,0,b=>wallStones(b,40,1.6));b.add(box(40,.12,.5,.03),0xb1ada1,60,.0,-44.9);pave(g,57.8,62.2,-45,-39.5,0xb0a79c,{e:.02});
   for(const s of[-1,1]){for(let i=0;i<5;i++){b.add(box(.2,.95,.2,.03),P.red,60+s*2.25,.45,-39.9-i*1.15);b.add(box(.26,.08,.26,.02),0xe0b23e,60+s*2.25,.95,-39.9-i*1.15)}for(const y of[.32,.78])b.add(box(.1,.1,4.7,.02),P.red,60+s*2.25,y,-42.2);solid(60+s*2.25,-42.2,.25,5.2,1.1)}
   for(const[x0,x1]of[[40,57.4],[62.6,80]]){b.at((x0+x1)/2,-1.6,-39.6,Math.PI,b=>wallStones(b,x1-x0,1.6));b.add(box(x1-x0,.55,.2,.03),0x8e2b25,(x0+x1)/2,.27,-39.5);solid((x0+x1)/2,-41.8,x1-x0,5,9)}
   // delivery bicycle parked across the bridge

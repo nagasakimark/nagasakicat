@@ -131,7 +131,7 @@ export function buildHarbor(world){const scene=new THREE.Group();world.add(scene
   const wake=soft(5.3,QZ+1.35,6,3,-1.23);scene.add(wake);
   // a basket where three kittens live
   {const k=new Bag();k.add(lathe([[0,.02],[.44,.02],[.56,.3],[.6,.32],[.6,.36],[.5,.34],[.4,.08],[0,.08]],22),0xb98d58);for(const y of[.1,.18,.26])k.add(new THREE.TorusGeometry(.47+y*.3,.018,5,26).rotateX(Math.PI/2),0x99713f,0,y,0);k.add(poly(blob(.42,18,.06),.05,.02),0xd98d86,0,.09,0);const m=k.mesh();m.position.set(.35,.12,-.28);boat.add(m)}
-  return{group:scene,rect:[-16,13,-9.4,9],base:(x,z)=>x<QX&&z<QZ?0:-1.25,sea:(x,z,h)=>h<-1.1,wy:-1.2,out:(x,z)=>{let X=Math.max(-8.4,Math.min(QX-1.1,x)),Z=Math.min(z,QZ-1.1);if(solids.some(s=>!s.off&&X>s.x0-.3&&X<s.x1+.3&&Z>s.z0-.3&&Z<s.z1+.3)){X=.2;Z=2.2}return[X,Z,0]},cut:{group:front,mat:cutM},doors,gateS,boat,boatS,flag,waves,noren,drum,D,T,BN,U,F,boxes,rope,wake,
+  return{group:scene,seaM:sea,rect:[-16,13,-9.4,9],base:(x,z)=>x<QX&&z<QZ?0:-1.25,sea:(x,z,h)=>h<-1.1,wy:-1.2,out:(x,z)=>{let X=Math.max(-8.4,Math.min(QX-1.1,x)),Z=Math.min(z,QZ-1.1);if(solids.some(s=>!s.off&&X>s.x0-.3&&X<s.x1+.3&&Z>s.z0-.3&&Z<s.z1+.3)){X=.2;Z=2.2}return[X,Z,0]},cut:{group:front,mat:cutM},doors,gateS,boat,boatS,flag,waves,noren,drum,D,T,BN,U,F,boxes,rope,wake,
     update(t){noren.forEach((n,i)=>n.rotation.x=Math.sin(t*1.1+i*.5)*.06);waves.forEach(w=>{const u=w.userData;w.position.x=u.x+Math.sin(t*.25*u.s+u.p)*.5;w.scale.x=.75+.35*Math.sin(t*.8*u.s+u.p);w.material.opacity=.5+.4*Math.sin(t*.6*u.s+u.p)});flag.rotation.y=.35+Math.sin(t*2.1)*.16}}
 }
 // ---- loose props

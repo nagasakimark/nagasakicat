@@ -20,6 +20,7 @@ export function buildRiver(world){
   // ---- tram street
   g.add(box(44,.02,7,.004),P.asphalt,60,-.03,-54);tracks(g,38,84,-54.2);pave(g,40,80,-52.6,-51.0,P.stone);pave(g,40,80,-58.2,-55.8,P.stone);tramStop(g,b,G,46.6,54.8,-52.3,'めがね橋','35');for(let i=0;i<7;i++)g.add(box(.34,.012,1.9,.002),0xdedbd0,58.2+i*.62,.03,-54.2);
   // ---- banks
+  g.add(box(44,.02,2.4,.004),0x97948b,60,-.05,-58.0);
   g.add(new THREE.PlaneGeometry(22,34).rotateX(-Math.PI/2),0x7fa07c,48.4,-.03,-74.6);g.at(0,0,0,0,g=>pave(g,57.0,59.5,-88,-58.2,0xb0aca0,{wl:1,wh:1.8}));pave(g,72.0,76.6,-88,-58.2,P.stone);g.add(new THREE.PlaneGeometry(9,34).rotateX(-Math.PI/2),0x97948b,76.5,-.04,-74.6);
   g.add(poly(blob(3.2,30,.05,.75),.04,.015),0xc7bda7,53.8,-.012,-69.2);g.at(0,0,0,0,g=>{pave(g,49,57.0,-72.4,-71.0,0xb8b2a4,{wl:1,wh:1.6,lo:.6,hi:.8});pave(g,50.4,51.8,-71,-58.2,0xb8b2a4,{wl:.7,wh:1.0,lo:.8,hi:1.2})});
   // river walls of rounded stones, both sides, plus the lower walk and stairs

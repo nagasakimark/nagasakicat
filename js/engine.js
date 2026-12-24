@@ -13,8 +13,8 @@ const R=E.R=new THREE.WebGLRenderer({canvas:$('#c'),antialias:true,powerPreferen
 const scene=E.scene=new THREE.Scene(),cam=E.cam=new THREE.PerspectiveCamera(21,2,1,130),sky=new THREE.Color(0x8fb3cf);R.setClearColor(sky);
 const hemi=new THREE.HemisphereLight(0xfffaf0,0xa9a6bb,2.28),sun=new THREE.DirectionalLight(0xffeccb,1.02);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-15,right:15,top:13,bottom:-13,near:1,far:60});sun.shadow.radius=5;sun.shadow.normalBias=.04;sun.shadow.bias=-.0006;scene.add(hemi,sun,sun.target);
 let px=Math.min(devicePixelRatio||1,1.6);function size(){R.setPixelRatio(px);R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
-const CA=(a,b)=>[new THREE.Color(a),new THREE.Color(b)],HS=CA(0xfffaf0,0xffd9b0),HG=CA(0xa9a6bb,0x8d7fa6),SU=CA(0xffeccb,0xff9f5a),SK=CA(0x8fb3cf,0xf0b58a);
-function light(){const u=E.dusk;hemi.color.lerpColors(...HS,u);hemi.groundColor.lerpColors(...HG,u);hemi.intensity=lerp(2.28,1.75,u);sun.color.lerpColors(...SU,u);sun.intensity=lerp(1.02,1.35,u);sky.lerpColors(...SK,u);R.setClearColor(sky)}
+const CA=(a,b)=>[new THREE.Color(a),new THREE.Color(b)],HS=CA(0xfffaf0,0xffe2cf),HG=CA(0xa9a6bb,0xa793c4),SU=CA(0xffeccb,0xffa45e),SK=CA(0x8fb3cf,0xf2bd98);
+function light(){const u=E.dusk;hemi.color.lerpColors(...HS,u);hemi.groundColor.lerpColors(...HG,u);hemi.intensity=lerp(2.28,1.98,u);sun.color.lerpColors(...SU,u);sun.intensity=lerp(1.02,1.35,u);sky.lerpColors(...SK,u);R.setClearColor(sky)}
 
 // ------------------------------------------------------------------ little drawings in the air
 const pic=(w,fn)=>{const c=D.createElement('canvas');c.width=c.height=w;const x=c.getContext('2d');x.strokeStyle=x.fillStyle='#fff';x.lineCap='round';x.lineJoin='round';fn(x);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
@@ -54,9 +54,11 @@ export function hold(i){i.state='cat';i.floor=null;E.K.hold=i;cat.F.hold.add(i.m
 export function drop(quiet){const K=E.K,i=K.hold;if(!i)return;K.hold=null;scene.attach(i.mesh);i.state='ground';i.vy=0;i.floor=null;i.mesh.rotation.set(0,K.yaw+1.57,i.lie);if(!quiet)S.sfx('drop');for(const f of E.onDrop)f(i,i.mesh.position);return i}
 function stepItems(dt){for(const i of Object.values(items)){const p=i.mesh.position;
     if(i.state=='ground'||i.state.startsWith('box')){if(i.roll){const e=.15,g0=ground(p.x,p.z,p.y)[0],gx=ground(p.x+e,p.z,p.y)[0]-ground(p.x-e,p.z,p.y)[0],gz=ground(p.x,p.z+e,p.y)[0]-ground(p.x,p.z-e,p.y)[0];if(p.y<g0+i.lift+.05){if(Math.abs(gx)<.2)i.vx-=gx/(2*e)*9*dt;if(Math.abs(gz)<.2)i.vz-=gz/(2*e)*9*dt}const fr=Math.exp(-.55*dt);i.vx*=fr;i.vz*=fr;const sp=Math.hypot(i.vx,i.vz);if(sp>7){i.vx*=7/sp;i.vz*=7/sp}if(sp<.12&&Math.abs(gz)<.02)i.vx=i.vz=0;
-        const nx=p.x+i.vx*dt,nz=p.z+i.vz*dt;if(!blocked(nx,p.z,p.y-.1,.1)&&ground(nx,p.z,p.y)[0]>p.y-1.3)p.x=nx;else i.vx*=-.5;if(!blocked(p.x,nz,p.y-.1,.1)&&ground(p.x,nz,p.y)[0]>p.y-1.3)p.z=nz;else i.vz*=-.5;i.mesh.rotateOnWorldAxis(V(i.vz,0,-i.vx).normalize(),sp*dt/i.lift)}
+        const nx=p.x+i.vx*dt,nz=p.z+i.vz*dt;const B=i.rect;if(B&&(nx<B[0]||nx>B[1]))i.vx*=-.5;else if(!blocked(nx,p.z,p.y-.1,.1)&&ground(nx,p.z,p.y)[0]>p.y-1.3)p.x=nx;else i.vx*=-.5;if(B&&(nz<B[2]||nz>B[3]))i.vz*=-.5;else if(!blocked(p.x,nz,p.y-.1,.1)&&ground(p.x,nz,p.y)[0]>p.y-1.3)p.z=nz;else i.vz*=-.5;i.mesh.rotateOnWorldAxis(V(i.vz,0,-i.vx).normalize(),sp*dt/i.lift)}
       const f=i.floor??(Math.max(ground(p.x,p.z,p.y+.25)[0],-9)+i.lift);i.vy-=14*dt;p.y+=i.vy*dt;if(p.y<f){p.y=f;i.vy=i.vy<-1.5?-i.vy*(i.roll?.45:.25):0;const q=zoneAt(p.x,p.z);if(!i.roll&&q&&q.sea&&q.sea(p.x,p.z,f-i.lift)){i.state='sea';i.wy=q.wy;splashAt(p.x,q.wy,p.z,8);cap(`The ${i.en} is in the water!`)}}}
-    else if(i.state=='sea')p.y=i.wy+.05+Math.sin(E.T*2)*.03}}
+    else if(i.state=='sea'){p.y=i.wy+.05+Math.sin(E.T*2)*.03;if((i.lostT=(i.lostT||0)+dt)>5&&(!i.owner||i.keep||i.friendly))back(i)}
+    if(i.state=='ground'&&!i.friendly&&(p.y<-7||zoneAt(p.x,p.z)!==zoneAt(i.home.x,i.home.z)&&!i.home.head)){if((i.lostT=(i.lostT||0)+dt)>4)back(i)}else if(i.state!='sea')i.lostT=0}}
+const back=i=>{i.lostT=0;if(i.friendly){i.mesh.position.set(.2,.6,2.2);i.state='ground';i.vy=0;i.floor=null;cap(`The ${i.en} is here!`);return}toHome(i)};
 
 // ------------------------------------------------------------------ cat
 export const cat=E.cat=makeCat();scene.add(cat.root);const cs=soft(0,0,1,1);scene.add(cs);
@@ -163,7 +165,7 @@ function stepNpc(n,dt){if(!n.on){return}n.cool-=dt;if(E.playing&&!n.lock&&!E.hus
   n.a.update(dt,n.fix?0:n.v);
   if(n.a.tool){const A=n.a.B.ahR.getWorldPosition(V(0,0,0)),sw=n.a.pose=='sweep'&&n.v<.1,B=sw?n.a.B.ahL.getWorldPosition(V(0,0,0)):A.clone().add(V(0,1,0)),d=B.sub(A).normalize();n.a.tool.quaternion.setFromUnitVectors(V(0,1,0),d);n.a.tool.position.copy(A).addScaledVector(d,sw?-.62:-.5)}
   if(n.sayT>0){n.sayT-=dt;if(n.sayT<=0)n.tag.classList.remove('on')}
-  if(n.sayT>-.3){const p=n.head().project(cam),far=p.z>1||Math.abs(p.x)>1.12||p.y>1.35||p.y<-1.25;n.tag.classList.toggle('on',n.sayT>0&&!far);const W=innerWidth,H=innerHeight,w=n.tag.offsetWidth/2+6;n.tag.style.transform=`translate(${clamp((p.x+1)/2*W,w,W-w).toFixed(1)}px,${clamp((1-p.y)/2*H,(p.x+1)/2*W+w>W-140?104:46,H-8).toFixed(1)}px) translate(-50%,-100%)`}}
+  if(n.sayT>-.3){const p=n.head().project(cam),far=p.z>1||Math.abs(p.x)>1.12||p.y>1.35||p.y<-1.25;n.tag.classList.toggle('on',n.sayT>0&&!far&&E.playing);const W=innerWidth,H=innerHeight,w=n.tag.offsetWidth/2+6;n.tag.style.transform=`translate(${clamp((p.x+1)/2*W,w,W-w).toFixed(1)}px,${clamp((1-p.y)/2*H,(p.x+1)/2*W+w>W-140?104:46,H-8).toFixed(1)}px) translate(-50%,-100%)`}}
 
 // ------------------------------------------------------------------ camera
 const cp=E.cp={x:-3,y:0,z:.4,d:27,p:.7,yaw:YAW};
@@ -183,7 +185,7 @@ export function step(dt){E.DT=dt;E.T+=dt;for(let i=timers.length;i--;){const t=t
   stepCat(dt);for(const n of npcs)stepNpc(n,dt);stepItems(dt);for(const f of E.onStep)f(dt,E.T);fxStep(dt);stepCuts(dt);light();stepCam(dt);
   if(capT>0&&(capT-=dt)<=0)$('#cap').classList.remove('on');const o=E.playing?option():null,w=o?.w||btn||'Sit';if(w!=btn){btn=w;$('#act b').textContent=w}
   if(E.playing)S.music(npcs.some(n=>n.on&&n.state=='chase')?2:K.hold||K.v>2.6?1:0)}
-let last=0,slow=0,fr=0;
-export function frame(t){const raw=t-last,dt=Math.min(raw/1000||.016,.05);last=t;step(dt);R.render(scene,cam);
-  if(raw<200&&++fr>40){slow=damp(slow,raw,1,.05);if(slow>30&&px>.7){px=Math.max(.7,px-.2);slow=0;fr=0;size();if(px<=1&&sun.shadow.mapSize.x>1024){sun.shadow.mapSize.set(1024,1024);sun.shadow.map?.dispose();sun.shadow.map=null}}}requestAnimationFrame(frame)}
+let last=0,slow=0,fr=0,low=false,odd=false;
+export function frame(t){const raw=t-last,dt=Math.min(raw/1000||.016,.05);last=t;step(dt);if(low){R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=(odd=!odd)}R.render(scene,cam);
+  if(raw<200&&++fr>40){slow=damp(slow,raw,1,.05);if(slow>30&&!low&&px<=1)low=true;if(slow>30&&px>.7){px=Math.max(.7,px-.2);slow=0;fr=0;size();if(px<=1&&sun.shadow.mapSize.x>1024){sun.shadow.mapSize.set(1024,1024);sun.shadow.map?.dispose();sun.shadow.map=null}}}requestAnimationFrame(frame)}
 E.stepCam=stepCam;E.fx=fx;export {items,npcs,spots,S,mkGrid,zones,solids,solid,zoneAt,ground,reach,path};
