@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {V,rnd,clamp,lerp,damp,angDiff,Bag,box,cyl,poly,blob,shade,flat,flat2,soft,label} from './kit.js';
 import {makeUmi,makeHana,people,makeCat} from './actors.js';
-import {solid,solids,zones,mkGrid,dirty,ground,inR} from './world.js';
+import {solid,solids,zones,mkGrid,dirty,ground,blocked,inR} from './world.js';
 import {E,S,Npc,item,items,toHome,give,letGo,hold,drop,cat,near,scare,puff,hearts,splashAt,complete,isLast,setArea,save,cap,after,wait,turnTo,yawTo,toward,go,goPost,rise,spot,reach,recover,tidy,chase,lost,jumpy,watch,nono,ipos} from './engine.js';
 import {buildHarbor,QX,QZ,fishMesh,hatMesh,cups,paper,rod,broom} from './harbor.js';
 import {buildSlope,hill,TOP} from './slope.js';
@@ -69,7 +69,7 @@ areas[1]={name:'The Harbor',ja:'みなと',start:[-5,-.35,.75],
 // =================================================================== 2. Oura: the slope and the church
 areas[2]={name:'Oura Church',ja:'大浦天主堂',start:[1.5,-10.6,Math.PI],stop:{x:-5,z:-12.1,px:-4.9,pz:-10.3},
   tasks:[{id:'bell',en:'Ring the bell.',ja:'ベルを ならそう。',hint:'アイスクリームの おみせに ベルが あるよ。'},
-    {id:'ice',en:'Eat some ice cream.',ja:'アイスクリームを 食べよう。',hint:'ベルの あと、Emmaさんが アイスを かうよ。そばで Meow！'},
+    {id:'ice',en:'Eat some ice cream.',ja:'アイスクリームを 食べよう。',hint:'ベルを ならそう。Emmaさんが アイスを もったら、そばで Meow！ おちた アイスに ちかづいて Eat！'},
     {id:'cap',en:'Get Ken’s cap.',ja:'Kenくんの ぼうしを とろう。',hint:'ボールが さかを ころがると、Kenくんは ひろいに 行くよ。'},
     {id:'photo',en:'Sit by the yellow flowers.',ja:'黄色い 花の そばに すわろう。',hint:'Emmaさんは カメラが すき。'},
     {id:'water',en:'Give water to the white flowers.',ja:'白い 花に 水を あげよう。',hint:'Moriさんが アイスを うっている 間に、じょうろ (watering can) を かりよう。水は 上の ひろばに。'}],
@@ -78,11 +78,27 @@ areas[2]={name:'Oura Church',ja:'大浦天主堂',start:[1.5,-10.6,Math.PI],stop
     const mori=new Npc('mori','Ms. Mori',people.mori(),q,5.0,-20.95,-.42,{L:{hi:['Hello, cat!','It’s sunny today.','Do you like ice cream?']}}),ken=new Npc('ken','Ken',people.ken(),q,.2,-32.0,.15,{fast:3.1,L:{hi:['Hi, cat!','Let’s play soccer!','I like soccer.']}}),emma=new Npc('emma','Emma',people.emma(),q,3.2,-34.6,Math.PI,{fast:2.7,L:{hi:['Hello! Nice to meet you!','I’m from Canada.','You are so cute!']}});areas[2].emma=emma;
     // bell
     const bell=s.cart.userData.bell;let bT=0;const bx=C.x-.81,bz=C.z+.3,front=[C.x-1.1,C.z+1.35];
-    E.spots.push({w:'Ring',x:bx,z:bz,y:y(bz),r:1.5,h:y(bz)+.9,ar:.75,do(){bT=1.6;S.sfx('bell');puff('note',V(bx,y(bz)+2.2,bz),{s:.35,d:1,v:V(0,.6,0)});cap('Ring, ring!');after(.6,()=>complete('bell'));if(mori.state=='post')mori.say('Ice cream! Ice cream!');if(emma.state=='post'&&!emma.gone&&ice.off&&!E.lastShown)emma.run(buy())}});
+    E.spots.push({w:'Ring',x:bx,z:bz,y:y(bz),r:1.5,h:y(bz)+.9,ar:.75,do(){bT=1.6;S.sfx('bell');puff('note',V(bx,y(bz)+2.2,bz),{s:.35,d:1,v:V(0,.6,0)});cap('Ring, ring!');after(.6,()=>complete('bell'));if(mori.state=='post')mori.say('Ice cream! Ice cream!');if(E.area!=2||E.lastShown||emma.gone)return;
+      if(ice.state=='ground'){cap('Find the ice cream on the ground. Walk up to it and press Eat!',4);return}
+      if(ice.state=='npc'){cap('Go to Emma and press Meow!',4);return}
+      if(emma.state!='buy')order=true;
+      cap('Wait for Emma to get her ice cream.',4)
+    }});
     const ice=item('ice','ice cream',rose(),2,-9,-25,0,{off:true,eat:true,lift:.06,rz:1.3,eaten(){this.off=true;this.mesh.visible=false;this.state='home';cap('Ice cream! It’s cold and sweet.');hearts(V(K.x,K.y+1.1,K.z));complete('ice')}});ice.mesh.visible=false;ice.mesh.scale.setScalar(1.5);ice.scale=1.5;
-    const buy=function*(){const n=emma;n.lock=true;n.state='buy';n.a.look=null;n.say('Ice cream? I like ice cream!');yield*go(n,...front,2.0);n.lock=true;yield*turnTo(n,C.x,C.z);mori.run(serve());n.say('Ice cream, please.');yield*wait(n,2.6,'idle');yield*wait(n,2.4,'offer');ice.off=true;ice.mesh.visible=true;ice.state='npc';n.a.B.ahL.add(ice.mesh);ice.mesh.position.set(0,-.02,.06);ice.mesh.rotation.set(-1.2,0,0);n.say('Thank you!');yield*wait(n,1.2,'ice');n.a.pose='ice';yield*go(n,2.2,-25.4,1.4);yield*yawTo(n,.3);n.state='ice';n.say('It’s delicious!');n.lock=true;yield*wait(n,26,'ice');n.say('I’m full.');ice.mesh.visible=false;ice.state='home';E.scene.attach(ice.mesh);idle(n)};
+    // A bell ring during a photo or bag recovery should still get a customer.
+    let order=false;
+    const buy=function*(){const n=emma;n.lock=true;n.state='buy';n.a.look=null;n.say('Ice cream? I like ice cream!');yield*go(n,...front,2.0);n.lock=true;yield*turnTo(n,C.x,C.z);mori.run(serve());n.say('Ice cream, please.');yield*wait(n,2.6,'idle');yield*wait(n,2.4,'offer');ice.off=true;ice.mesh.visible=true;ice.state='npc';n.a.B.ahL.add(ice.mesh);ice.mesh.position.set(0,-.02,.06);ice.mesh.rotation.set(-1.2,0,0);n.say('Thank you!');cap('Emma has ice cream! Meow near her!',5);yield*wait(n,2,'ice');n.a.pose='ice';yield*go(n,2.2,-25.4,1.4);yield*yawTo(n,.3);n.state='ice';n.say('It’s delicious!');n.lock=true;yield*wait(n,26,'ice');n.say('I’m full.');ice.mesh.visible=false;ice.state='home';E.scene.attach(ice.mesh);idle(n)};
     const serve=function*(){const n=mori;n.lock=true;n.state='serve';n.say('OK! One ice cream.');yield*turnTo(n,C.x+.1,C.z);yield*wait(n,4.6,'cook');n.say('Here you are.');yield*wait(n,1.4,'offer');n.say('Have a nice day!');yield*wait(n,3.2,'wave',()=>{});idle(n)};
-    E.onMeow.push(()=>{if(emma.state!='ice'||emma.dist(K)>3.4||ice.state!='npc')return false;emma.run((function*(){const n=emma;n.lock=true;n.state='sad';n.say('Oh! A cat! ...Oh no!');S.sfx('oh');puff('lines',n.head(),{s:.8});E.scene.attach(ice.mesh);ice.state='ground';ice.off=false;ice.vy=.8;ice.floor=null;ice.mesh.position.x+=Math.sin(n.yaw)*.35;ice.mesh.position.z+=Math.cos(n.yaw)*.35;ice.mesh.rotation.set(0,1,1.3,'YXZ');yield*wait(n,1.4,'fright');n.say('My ice cream...');yield*wait(n,2.6,'think');n.say('It’s OK. You can have it.');n.lock=false;yield*lookCat(n,2,'idle');idle(n)})());return true});
+    E.onMeow.push(()=>{if(ice.state!='npc'||emma.dist(K)>3.4)return false;emma.run((function*(){const n=emma;n.lock=true;n.state='sad';n.say('Oh! A cat! ...Oh no!');S.sfx('oh');puff('lines',n.head(),{s:.8});E.scene.attach(ice.mesh);ice.state='ground';ice.off=false;ice.vy=.8;ice.floor=null;// The hand can overlap the cart or watering can while Emma walks.
+      // Drop on open pavement, favouring the side facing the cat.
+      const p=ice.mesh.position,a=Math.atan2(K.x-n.x,K.z-n.z);
+      for(const offset of [0,1,-1,2,-2,Math.PI]){
+        const x=n.x+.55*Math.sin(a+offset),z=n.z+.55*Math.cos(a+offset);
+        if(blocked(x,z,y(z))||Math.hypot(x-bx,z-bz)<.85||Math.hypot(x-can.mesh.position.x,z-can.mesh.position.z)<.7)continue;
+        p.x=x;p.z=z;break
+      }
+      cap('Walk up to the ice cream and press Eat!',5);
+      ice.mesh.rotation.set(0,1,1.3,'YXZ');yield*wait(n,1.4,'fright');n.say('My ice cream...');yield*wait(n,2.6,'think');n.say('It’s OK. You can have it.');n.lock=false;yield*lookCat(n,2,'idle');idle(n)})());return true});
     // watering can
     const can=item('can','watering can',T.wateringCan(),2.7,y(-21.7),-21.7,2.2,{owner:mori,guard:mori,no:'No, no! I need this.',lift:0,r:1.85,hp:[0,-.36,.12],hr:[0,0,0],dz:.7}),wet=u=>{can.full=u;can.mesh.userData.water.visible=u};wet(false);
     E.spots.push({w:'Get water',x:3.0,z:-31.95,y:TOP,r:1.5,ar:.85,h:TOP+.5,mode:'sit',t:1.4,at:1.1,need:i=>i==can&&!can.full,do(){wet(true);S.sfx('water');cap('The watering can is full of water.')}});
@@ -108,6 +124,9 @@ areas[2]={name:'Oura Church',ja:'大浦天主堂',start:[1.5,-10.6,Math.PI],stop
       snapshot();hearts(V(K.x,K.y+1.1,K.z),4);complete('photo');yield*wait(n,.8,'photo');n.say('You are a star! Thank you!');yield*lookCat(n,2.4,'clap');idle(n)};
     const fl=s.beds[1],sitting=()=>K.sit&&Math.abs(K.x-fl.x)<2.3&&Math.abs(K.z-fl.z)<1.75;let fin=false;
     E.onStep.push(dt=>{if(!s.group.visible)return;bT-=dt;if(ball.state=='home'&&ball.jg<E.T-.1&&ball.mesh.position.y>TOP+.2)ball.mesh.position.y=Math.max(TOP+.2,ball.mesh.position.y-3*dt);bell.rotation.z=bT>0?Math.sin(bT*22)*.5*Math.min(1,bT):0;
+      if(order&&E.area==2&&!E.lastShown&&!emma.lock&&emma.state=='post'&&ice.state=='home'){
+        order=false;emma.run(buy());emma.lock=true
+      }
       still=sitting()?still+dt:0;if(still>.9&&!done.has('photo')&&!emma.lock&&emma.state=='post')emma.run(pic());
       if(!fin&&isLast('bag')&&bag.state=='cat'&&K.x<-.4&&K.x>-10.5&&K.z>-13.6&&K.z<-9.4&&!K.air){fin=true;bagEnd();emma.lock=true}});
     const bagEnd=()=>{const n=emma;n.run((function*(){n.lock=true;n.state='tram';n.say('My bag! Wait, please!');E.tram.come(2);const[x,z]=reach(q,-3.4,-10.3);yield*go(n,x,z,3.4);yield*turnTo(n,K.x,K.z);if(bag.state=='cat')drop(true);give(n,bag,1.0,.3);S.sfx('get');n.say('My bag! Thank you, cat.');yield*wait(n,1.6,'idle');yield*yawTo(n,Math.PI);n.say('Oh! The tram is here!');complete('bag');while(!E.tram.here)yield;yield*wait(n,1.3,'idle');yield*go(n,-4.9,-10.5,1.5);yield*yawTo(n,Math.PI);n.say('Let’s go!');yield*wait(n,.6,'idle');n.gone=true;n.show(false);E.tram.rider=n;E.tram.open=true;cap('The tram is here. Get on!',5)})())};

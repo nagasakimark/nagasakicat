@@ -32,6 +32,7 @@ const stub=new Proxy(noop,{get(_,key){
   if(key===Symbol.toPrimitive)return ()=>0;
   return stub;
 }});
+const iceTest=process.argv.includes('--ice');
 const elements={};
 const document={
   createElement:()=>Object.create(stub),
@@ -40,7 +41,7 @@ const document={
 };
 Object.assign(globalThis,{
   window:globalThis,document,devicePixelRatio:1,matchMedia:()=>({matches:false}),
-  ResizeObserver:class{observe(){}},location:{hash:'#test'},addEventListener(){},
+  ResizeObserver:class{observe(){}},location:{hash:iceTest?'#test2':'#test'},addEventListener(){},
   localStorage:{getItem:()=>null,setItem(){}}
 });
 await import('../js/main.js');
@@ -77,6 +78,29 @@ function ride(area){
 
 play();
 tick(1);
+// node tests/story.mjs --ice checks earlier meows than the main route.
+if(iceTest){
+  const emma=items.bag.owner,ice=items.ice;
+  // Ring while Emma is occupied. Leaving the flowers cancels her photo.
+  near(7.7,-33,-1.5,0);act('Sit',1.2);
+  until(()=>emma.state==='pic');
+  for(const delay of [0,4]){
+    near(3.79,-19.6,0,1.1);act('Ring',1);
+    until(()=>ice.state==='npc');
+    tick(delay);
+    assert.equal(emma.state,'buy');
+    if(delay)near(emma.x,emma.z);
+    E.meow();tick(1);
+    assert.equal(ice.state,'ground');
+    const p=ice.mesh.position;
+    E.goto(p.x,p.z);tick(2);
+    act('Eat',2);check('ice');
+    assert.equal(ice.state,'home');
+    tick(6);
+  }
+  process.exit(0);
+}
+
 // Harbor
 near(-6.74,-2.02);act('Drink',2); check('milk');
 near(-3.58,-2.8,0,0);act('Sit',1); check('news');
