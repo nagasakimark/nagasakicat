@@ -108,8 +108,8 @@ areas[2]={name:'Oura Church',ja:'大浦天主堂',start:[1.5,-10.6,Math.PI],stop
       snapshot();hearts(V(K.x,K.y+1.1,K.z),4);complete('photo');yield*wait(n,.8,'photo');n.say('You are a star! Thank you!');yield*lookCat(n,2.4,'clap');idle(n)};
     const fl=s.beds[1],sitting=()=>K.sit&&Math.abs(K.x-fl.x)<2.3&&Math.abs(K.z-fl.z)<1.75;let fin=false;
     E.onStep.push(dt=>{if(!s.group.visible)return;bT-=dt;if(ball.state=='home'&&ball.jg<E.T-.1&&ball.mesh.position.y>TOP+.2)ball.mesh.position.y=Math.max(TOP+.2,ball.mesh.position.y-3*dt);bell.rotation.z=bT>0?Math.sin(bT*22)*.5*Math.min(1,bT):0;
-      still=sitting()?still+dt:0;if(still>.9&&!done.has('photo')&&!emma.lock&&emma.state=='post'&&K.sitT<40)emma.run(pic());
-      if(!fin&&isLast('bag')&&bag.state=='cat'&&K.x<-.4&&K.x>-10.5&&K.z>-13.6&&K.z<-9.4&&!K.air){fin=true;bagEnd()}});
+      still=sitting()?still+dt:0;if(still>.9&&!done.has('photo')&&!emma.lock&&emma.state=='post')emma.run(pic());
+      if(!fin&&isLast('bag')&&bag.state=='cat'&&K.x<-.4&&K.x>-10.5&&K.z>-13.6&&K.z<-9.4&&!K.air){fin=true;bagEnd();emma.lock=true}});
     const bagEnd=()=>{const n=emma;n.run((function*(){n.lock=true;n.state='tram';n.say('My bag! Wait, please!');E.tram.come(2);const[x,z]=reach(q,-3.4,-10.3);yield*go(n,x,z,3.4);yield*turnTo(n,K.x,K.z);if(bag.state=='cat')drop(true);give(n,bag,1.0,.3);S.sfx('get');n.say('My bag! Thank you, cat.');yield*wait(n,1.6,'idle');yield*yawTo(n,Math.PI);n.say('Oh! The tram is here!');complete('bag');while(!E.tram.here)yield;yield*wait(n,1.3,'idle');yield*go(n,-4.9,-10.5,1.5);yield*yawTo(n,Math.PI);n.say('Let’s go!');yield*wait(n,.6,'idle');n.gone=true;n.show(false);E.tram.rider=n;E.tram.open=true;cap('The tram is here. Get on!',5)})())};
     areas[2].skip=()=>{fin=true;emma.gone=true;emma.show(false)};
     for(const n of[mori,ken,emma])n.run(n.main());return{h:s,q,npcs:[mori,ken,emma],props:[can,ball,bag,ice]}}};
@@ -136,7 +136,7 @@ areas[3]={name:'Chinatown',ja:'新地中華街',start:[50.6,-9.75,0],stop:{x:50.
     // Aoi and the lanterns
     const LC=['yellow','red','yellow','yellow'],Ls=LC.map((k,i)=>{const o=item('lan'+i,k+' lantern',T.lanternItem(k=='red'?0xc9432f:0xe8b93a),60,-9,-30,0,{off:true,lift:.2,keep:true,hp:[0,-.27,.03]});o.mesh.visible=false;return o});let cur=0;const bk=T.basket();place(bk,58.7,0,-27.5);c.group.add(bk);solid(58.7,-27.5,1.0,1.0,.08,{rim:.38});box2('basket','basket',58.7,-27.5,0,{floor:.07,r:1.5});
     const inB=()=>Ls.filter(l=>l.state=='box:basket'&&l.en=='yellow lantern').length;
-    const take=()=>{while(cur<9&&Ls[cur%4].state!='home')cur++;const l=Ls[cur%4];if(!l||l.state!='home')return null;l.mesh.visible=true;l.state='npc';aoi.held=l;aoi.a.root.add(l.mesh);l.mesh.position.set(0,2.32,.36);l.mesh.rotation.set(0,0,0);return l};
+    const take=()=>{for(let j=0;j<Ls.length&&Ls[cur%Ls.length].state!='home';j++)cur++;const l=Ls[cur%Ls.length];if(!l||l.state!='home')return null;l.mesh.visible=true;l.state='npc';aoi.held=l;aoi.a.root.add(l.mesh);l.mesh.position.set(0,2.32,.36);l.mesh.rotation.set(0,0,0);return l};
     const LAD={p:[60.4,.78,-30.22],yaw:.35};
     aoi.main=function*(){const n=aoi;n.a.look=null;while(true){yield;if(aoi.fix==null){n.state='go';yield*goAoi()}n.state='post';if(!aoi.held&&inB()<2)take();n.say(aoi.held?`This is a ${aoi.held.en}.`:'I like lanterns.',2.8);yield*wait(n,7,'ladder');if(Ls.some(l=>l.state=='ground')&&!K.hold){const l=Ls.find(l=>l.state=='ground');if(l.gt&&E.T-l.gt>7)yield*pickUp(l)}}};
     const goAoi=function*(){const n=aoi;const[x,z]=reach(q,60.4,-29.2);yield*go(n,x,z,1.6);yield*turnTo(n,60.4,-30.3);n.fix=LAD};
@@ -185,7 +185,7 @@ areas[4]={name:'Megane Bridge',ja:'めがね橋',start:[60,-45.6,Math.PI],stop:{
     const F=[[0xf4f1e8,0xd8532f],[0xe8822f],[0xf4f1e8,0x3a3d42],[0xd8532f],[0xe9b93a],[0xf4f1e8,0xe8822f],[0x4a5054],[0xe8822f],[0xf4f1e8,0xd8532f],[0xd8532f,0xf4f1e8]].map((k,i)=>{const m=T.koi(...k);m.userData.p={a:i*.63,r:rnd(1.2,3),cx:rnd(63.5,68.5),cz:rnd(-85,-65.5),s:rnd(.25,.5)*(i%2?1:-1)};m.position.set(66,WY-.16,-70);r.group.add(m);return m});let food=null;
     // bread
     const bread=item('bread','bread',T.food('bread'),56.95,.56,-62.55,.4,{owner:oka,guard:oka,gr:2.9,no:'No, no. This is for the fish.',lift:0,reach:.9,r:1.9});
-    const feed=()=>{const i=K.hold;K.hold=null;E.scene.attach(i.mesh);i.state='npc';const e=K.x<65.7?1:-1,x=clamp(K.x+Math.sin(K.yaw)*1.4+(K.x<61.2||K.x>70.3?e*1.1:0),62,69.5),z=K.z+Math.cos(K.yaw)*1.2-(Math.abs(K.z-r.SZ)<.6?1:0);splashAt(x,WY,z,8);i.mesh.visible=false;food={x,z,t:18};cap('Here you are, fish!');after(1.6,()=>{complete('bread');gather()});after(30,()=>{if(i.state=='npc'){toHome(i);i.mesh.visible=true}})};
+    const feed=()=>{if(K.hold!==bread)return;const i=K.hold;K.hold=null;E.scene.attach(i.mesh);i.state='npc';const e=K.x<65.7?1:-1,x=clamp(K.x+Math.sin(K.yaw)*1.4+(K.x<61.2||K.x>70.3?e*1.1:0),62,69.5),z=K.z+Math.cos(K.yaw)*1.2-(Math.abs(K.z-r.SZ)<.6?1:0);splashAt(x,WY,z,8);i.mesh.visible=false;food={x,z,t:18};cap('Here you are, fish!');after(1.6,()=>{complete('bread');gather()});after(30,()=>{if(i.state=='npc'){toHome(i);i.mesh.visible=true}})};
     E.specials.push(()=>K.hold==bread&&K.y<-1.3?{w:'Give',k:'do',fn(){K.want=K.yaw;K.busy=.5;K.mode='grab';after(.2,feed)}}:null);
     const look=(n,z,line)=>{if(n.lock||n.gone)return;n.run((function*(){yield*watch(n,58.75,z,14,line,'idle',62,z);n.a.look=null;n.say('Beautiful!');yield*wait(n,.8,'clap');idle(n)})())};
     const gather=()=>{oka.lock=false;look(sora,-70.2,'Wow! Look at the fish!');after(.7,()=>look(oka,-67.2,'So many fish!'))};

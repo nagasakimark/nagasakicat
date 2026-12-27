@@ -25,11 +25,11 @@ const smooth=u=>u*u*(3-2*u);let railT=0;const rail=v=>{railT-=E.DT*v;if(railT<0)
 tm.come=a=>{if(tm.busy)return;tm.busy=true;tm.at=a;const s=areas[a].stop;script((function*(){TR.visible=true;TR.position.set(s.x-27,0,s.z);TR.rotation.y=0;S.sfx('tram');yield*sec(4.4,u=>{const x=s.x-27*(1-u)*(1-u);rail((s.x-x)*.8);TR.position.x=x});tm.here=true;S.sfx('tram')})())};
 E.onStep.push(dt=>{TR.userData.step(dt,tm.here&&tm.open);TR.position.y=riding?Math.sin(E.T*9)*.012:0;if(K.ride?.on){K.x=TR.position.x+2.5;K.z=TR.position.z-.55;K.y=.86+TR.position.y;K.yaw=.2}
   if(E.free&&!K.ride&&!tm.busy)for(const a of[2,3,4]){const s=areas[a].stop;if(Math.abs(K.x-s.x)<4.6&&Math.abs(K.z-s.z-1.9)<.9&&B[a]){tm.open=true;tm.come(a);cap('The tram is coming!')}}});
-const canGo=()=>tm.here&&tm.open&&!K.ride,door={w:'Get on',r:2.3,ar:.8,t:.3,at:.1,pri:1,when:canGo,do(){script(rideOn())}};for(const s of[door,{...door,need:canGo}]){Object.defineProperty(s,'x',{get:()=>areas[tm.at]?.stop.x+.1||1e4});Object.defineProperty(s,'z',{get:()=>areas[tm.at]?.stop.z+1.1||1e4});E.spots.push(s)}
+const canGo=()=>tm.here&&tm.open&&!tm.departing&&!K.ride,door={w:'Get on',r:2.3,ar:.8,t:.3,at:.1,pri:1,when:canGo,do(){script(rideOn())}};for(const s of[door,{...door,need:canGo}]){Object.defineProperty(s,'x',{get:()=>areas[tm.at]?.stop.x+.1||1e4});Object.defineProperty(s,'z',{get:()=>areas[tm.at]?.stop.z+1.1||1e4});E.spots.push(s)}
 const fade=on=>{$('#fade').classList.toggle('on',on)};
 const hop=function*(x,y,z,t=.5){const a=[K.x,K.y,K.z],w=Math.atan2(x-a[0],z-a[2]);yield*sec(t,u=>{K.x=lerp(a[0],x,u);K.z=lerp(a[2],z,u);K.y=lerp(a[1],y,u)+Math.sin(u*Math.PI)*.35;K.yaw+=angDiff(K.yaw,w)*.3})};
 const NAMES={2:['Oura Tenshudo','大浦天主堂'],3:['Shinchi Chinatown','新地中華街'],4:['Megane-bashi','めがね橋']};
-function* rideOn(){const from=tm.at,st=E.free?({2:3,3:4,4:2})[from]:from==2?3:2,to=st,home=!E.free&&from==4,s=areas[from].stop;E.hush=true;$('#ui').classList.add('film');K.sit=false;if(K.hold&&K.hold!=items.cas)drop(true);if(home&&K.hold!=items.cas)hold(items.cas);
+function* rideOn(){tm.departing=true;const from=tm.at,st=E.free?({2:3,3:4,4:2})[from]:from==2?3:2,to=st,home=!E.free&&from==4,s=areas[from].stop;E.hush=true;$('#ui').classList.add('film');K.sit=false;if(K.hold&&K.hold!=items.cas)drop(true);if(home&&K.hold!=items.cas)hold(items.cas);
   K.ride={mode:'air'};K.busy=0;yield*hop(s.x+.1,.56,s.z+.75,.45);yield*hop(s.x+2.5,.86,s.z-.55,.5);K.ride={mode:'sit',on:true};K.yaw=.2;tm.open=false;
   E.camAt=()=>({x:s.x+1,y:.7,z:s.z,d:18,p:.4});yield*sec(1.1);S.sfx('tram');tm.here=false;yield*sec(2.7,u=>{TR.position.x=s.x+13*u*u;rail(u*9)});fade(true);yield*sec(.45);
   // the city slides past the windows
@@ -40,7 +40,7 @@ function* rideOn(){const from=tm.at,st=E.free?({2:3,3:4,4:2})[from]:from==2?3:2,
   fade(true);yield*sec(.45);
   riding=E.riding=false;ride.group.visible=false;if(r){r.gone=true;r.show(false);tm.rider=null;r.fix=null}const e=areas[to].stop;TR.position.set(e.x-22,0,e.z);K.x=e.x-19.5;K.z=e.z;tm.at=to;E.camAt=()=>({x:e.x+.4,y:.4,z:e.z+1.2,d:21,p:.55});vis();E.snap();yield;fade(false);
   yield*sec(3.3,u=>{TR.position.x=e.x-22*(1-u)*(1-u);rail((1-u)*9)});tm.here=true;tm.open=true;S.sfx('tram');yield*sec(.9);K.ride={mode:'air'};yield*hop(e.x+.1,.56,e.z+.75,.45);yield*hop(e.px,.24,e.pz,.45);K.ride=null;K.y=.24;E.hush=false;$('#ui').classList.remove('film');E.camAt=null;
-  if(!E.free){const n=home?5:3,A=areas[n];setArea(n,A.name,A.ja,A.tasks,A.last)}yield*sec(2.4);tm.open=false;yield*sec(.9);S.sfx('tram');tm.here=false;yield*sec(4,u=>{TR.position.x=e.x+26*u*u;rail(u*9)});TR.visible=false;tm.busy=false}
+  if(!E.free){const n=home?5:3,A=areas[n];setArea(n,A.name,A.ja,A.tasks,A.last)}yield*sec(2.4);tm.open=false;yield*sec(.9);S.sfx('tram');tm.here=false;yield*sec(4,u=>{TR.position.x=e.x+26*u*u;rail(u*9)});TR.visible=false;tm.busy=false;tm.departing=false}
 
 // ------------------------------------------------------------------ the kittens and the party
 const S0=new THREE.Color(0x7396b8),S1=new THREE.Color(0x7f98cc);E.onStep.push(()=>{if(E.dusk>0&&B[1])B[1].h.seaM.material.color.lerpColors(S0,S1,E.dusk)});
@@ -63,7 +63,7 @@ function end(){$('#end').hidden=false;$('#learn').innerHTML=areas.flatMap(a=>a?[
 $('#keep').onclick=()=>{$('#end').hidden=true;E.free=true;cap('でんしゃの えきに 行くと、でんしゃに のれるよ。',5)};$('#again').onclick=()=>{wipe();location.reload()};
 
 // ------------------------------------------------------------------ start or carry on
-const mem=E.mem;let at=mem.z||1;for(const d of mem.d||[])done.add(d);if(mem.end||at==5&&done.has('kittens')){at=1;done.clear()}
+const mem=E.mem;let at=mem.z||1;for(const d of mem.d||[])done.add(d);if(mem.end||at==5&&done.has('kittens')){at=1;done.clear();delete mem.end}
 const A0=areas[at];if(at<5&&done.has(A0.last.id))at++;
 function place(){const A=areas[at];if(at<=2||at==5){build(1);build(2)}if(at>=3){build(3);build(4)}if(at==5)for(const n of B[4].npcs)n.gone=true;
   [K.x,K.z,K.yaw]=A.start;K.y=ground(K.x,K.z,2)[0];if(at==5){E.dusk=1;kittens();hold(items.cas);items.cas.friendly=items.cas.keep=true}
@@ -77,5 +77,5 @@ const de=document.documentElement,fsOn=()=>document.fullscreenElement||document.
 const goFull=()=>{try{Promise.resolve(ask.call(de,{navigationUI:'hide'})).catch(()=>{})}catch{}},phone=()=>matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;
 $('#full').hidden=!!app||!(canFs||iPhone);$('#full').onclick=()=>{if(!canFs)return cap('Safariの「共有」→「ホーム画面に追加」で、全画面で あそべるよ。',7);if(fsOn())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else goFull()};
 for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{const f=!!fsOn();$('#full').setAttribute('aria-pressed',f);$('#full').setAttribute('aria-label',f?'Leave full screen':'Full screen')});
-const test=location.hash.startsWith('#test');if(test&&location.hash.length>5){at=+location.hash[5];done.clear();for(let i=1;i<at;i++)for(const t of[...areas[i].tasks,areas[i].last])done.add(t.id)}
+const test=location.hash.startsWith('#test');if(test&&/^#test[1-5]$/.test(location.hash)){at=+location.hash[5];done.clear();for(let i=1;i<at;i++)for(const t of[...areas[i].tasks,areas[i].last])done.add(t.id)}
 setTimeout(()=>{place();initLife(B);step(.001);$('#load').hidden=true;$('#start').hidden=false;if(done.size){$('#start').textContent='Continue';$('#over').hidden=false}if(test)Object.assign(window,{E,K,B,areas,items,life,step,play,TR,render:()=>E.R.render(scene,E.cam),V,ground});else requestAnimationFrame(frame);window.ready=1},30);
